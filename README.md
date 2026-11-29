@@ -1,6 +1,6 @@
 # Roland V-1-4K Plugin for StreamDeck
 
-Stream Deck plugin for the Roland V-1-4K video switcher over the LAN.
+Stream Deck plugin for the Roland V-1-4K video switcher.
 
 Download the latest plugin from the [releases page](https://github.com/MikanseiLaboratory/streamdeck-roland-v1-4k/releases/latest).
 

@@ -1,6 +1,6 @@
 {
   "Name": "Roland V-1-4K [MikanseiLaboratory]",
-  "Description": "Control the Roland V-1-4K over the LAN.",
+  "Description": "Control the Roland V-1-4K video switcher from Stream Deck.",
   "Category": "Roland V-1-4K [MikanseiLaboratory]",
   "dev.mikanseilaboratory.v14k.select-pgm": {
     "Name": "Select PGM",

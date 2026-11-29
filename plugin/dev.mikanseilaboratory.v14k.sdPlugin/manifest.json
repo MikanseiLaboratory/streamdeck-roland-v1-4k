@@ -4,7 +4,7 @@
   "CodePath": "bin/plugin",
   "CodePathWin": "bin/plugin.exe",
   "CodePathMac": "bin/plugin",
-  "Description": "Control the Roland V-1-4K over the LAN.",
+  "Description": "Control the Roland V-1-4K video switcher from Stream Deck.",
   "Name": "Roland V-1-4K [MikanseiLaboratory]",
   "Icon": "images/icon",
   "Category": "Roland V-1-4K [MikanseiLaboratory]",
