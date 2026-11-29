@@ -46,7 +46,7 @@ mkdir -p plugin/com.flowingspdg.roland.v14k.sdPlugin/bin
 cp target/release/plugin plugin/com.flowingspdg.roland.v14k.sdPlugin/bin/plugin    # Windows: plugin.exe
 ```
 
-`roland-rs`（`../roland-rs`）の `tokio` feature に依存します。プロトコルの詳細と実機検証手順は
+`roland-rs`（`MikanseiLaboratory/roland-rs`、`bd72188`）の `tokio` feature と、`MikanseiLaboratory/StreamDeckPluginRust` の `streamdeck-plugin`（`943e9b7`、`macros` feature）に依存します。プロトコルの詳細と実機検証手順は
 `roland-rs/docs/v14k-protocol-notes.md`、操作の対応表は `roland-rs/docs/v14k-operations.md` を参照してください。
 
 テストと Lint:

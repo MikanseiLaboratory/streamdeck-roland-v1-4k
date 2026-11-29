@@ -2,7 +2,10 @@
 //!
 //! Each `(host, port, password)` gets one TCP connection owned by a task. The
 //! task logs in, drives the poll plan, executes queued key/dial commands and
-//! republishes status, tally and state changes to the plugin loop.
+//! republishes status, tally and state changes to the plugin.
+//!
+//! The pool itself is cloneable and uses interior mutability so it can live in
+//! the Stream Deck plugin state shared by every action.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -56,7 +59,7 @@ impl ConnectionStatus {
     }
 }
 
-/// Events published to the plugin loop.
+/// Events published to the plugin.
 #[derive(Debug, Clone)]
 pub enum PoolEvent {
     Status(EndpointKey, ConnectionStatus),
@@ -72,53 +75,80 @@ struct Slot {
     refs: usize,
 }
 
-/// Connection pool keyed by [`EndpointKey`].
-pub struct Pool {
+struct Inner {
     events: mpsc::UnboundedSender<PoolEvent>,
-    slots: HashMap<EndpointKey, Slot>,
+    slots: Mutex<HashMap<EndpointKey, Slot>>,
+}
+
+/// Cloneable connection pool keyed by [`EndpointKey`].
+#[derive(Clone)]
+pub struct Pool {
+    inner: Arc<Inner>,
 }
 
 impl Pool {
     pub fn new(events: mpsc::UnboundedSender<PoolEvent>) -> Self {
         Self {
-            events,
-            slots: HashMap::new(),
+            inner: Arc::new(Inner {
+                events,
+                slots: Mutex::new(HashMap::new()),
+            }),
         }
     }
 
     /// Make sure an endpoint task exists and return its shared state.
-    pub fn ensure(&mut self, key: EndpointKey) -> Arc<Mutex<V14kState>> {
-        if let Some(slot) = self.slots.get(&key) {
-            if !slot.tx.is_closed() {
-                return slot.state.clone();
+    pub fn ensure(&self, key: EndpointKey) -> Arc<Mutex<V14kState>> {
+        {
+            let slots = self.inner.slots.lock().unwrap();
+            if let Some(slot) = slots.get(&key) {
+                if !slot.tx.is_closed() {
+                    return slot.state.clone();
+                }
             }
         }
+
         let (tx, rx) = mpsc::unbounded_channel();
         let state = Arc::new(Mutex::new(V14kState::default()));
-        self.slots.insert(
-            key.clone(),
-            Slot {
-                tx: tx.clone(),
-                state: state.clone(),
-                status: ConnectionStatus::Connecting,
-                refs: 0,
-            },
-        );
-        tokio::spawn(run_endpoint(key, rx, self.events.clone(), state.clone()));
+        {
+            let mut slots = self.inner.slots.lock().unwrap();
+            // Re-check after releasing the lock above.
+            if let Some(slot) = slots.get(&key) {
+                if !slot.tx.is_closed() {
+                    return slot.state.clone();
+                }
+            }
+            slots.insert(
+                key.clone(),
+                Slot {
+                    tx: tx.clone(),
+                    state: state.clone(),
+                    status: ConnectionStatus::Connecting,
+                    refs: 0,
+                },
+            );
+        }
+        tokio::spawn(run_endpoint(
+            key,
+            rx,
+            self.inner.events.clone(),
+            state.clone(),
+        ));
         state
     }
 
     /// Mark that an action now depends on this endpoint.
-    pub fn pin(&mut self, key: &EndpointKey) {
-        if let Some(slot) = self.slots.get_mut(key) {
+    pub fn pin(&self, key: &EndpointKey) {
+        let mut slots = self.inner.slots.lock().unwrap();
+        if let Some(slot) = slots.get_mut(key) {
             slot.refs = slot.refs.saturating_add(1);
             let _ = slot.tx.send(Work::Pin);
         }
     }
 
     /// Mark that an action no longer depends on this endpoint.
-    pub fn unpin(&mut self, key: &EndpointKey) {
-        if let Some(slot) = self.slots.get_mut(key) {
+    pub fn unpin(&self, key: &EndpointKey) {
+        let mut slots = self.inner.slots.lock().unwrap();
+        if let Some(slot) = slots.get_mut(key) {
             slot.refs = slot.refs.saturating_sub(1);
             let _ = slot.tx.send(Work::Unpin);
         }
@@ -131,7 +161,8 @@ impl Pool {
         job: Job,
         reply: oneshot::Sender<Result<(), String>>,
     ) -> bool {
-        match self.slots.get(key) {
+        let slots = self.inner.slots.lock().unwrap();
+        match slots.get(key) {
             Some(slot) => slot.tx.send(Work::Exec { job, reply }).is_ok(),
             None => false,
         }
@@ -139,25 +170,28 @@ impl Pool {
 
     /// Shared state for a connected endpoint.
     pub fn state(&self, key: &EndpointKey) -> Option<Arc<Mutex<V14kState>>> {
-        self.slots.get(key).map(|slot| slot.state.clone())
+        let slots = self.inner.slots.lock().unwrap();
+        slots.get(key).map(|slot| slot.state.clone())
     }
 
     /// Last known status.
     pub fn status(&self, key: &EndpointKey) -> Option<ConnectionStatus> {
-        self.slots.get(key).map(|slot| slot.status.clone())
+        let slots = self.inner.slots.lock().unwrap();
+        slots.get(key).map(|slot| slot.status.clone())
     }
 
     /// Record a status published by an endpoint task.
-    pub fn set_status(&mut self, key: EndpointKey, status: ConnectionStatus) {
-        if let Some(slot) = self.slots.get_mut(&key) {
+    pub fn set_status(&self, key: EndpointKey, status: ConnectionStatus) {
+        let mut slots = self.inner.slots.lock().unwrap();
+        if let Some(slot) = slots.get_mut(&key) {
             slot.status = status;
         }
     }
 
     /// Known endpoints for the property inspector.
     pub fn endpoints(&self) -> Vec<(EndpointKey, ConnectionStatus)> {
-        let mut list: Vec<(EndpointKey, ConnectionStatus)> = self
-            .slots
+        let slots = self.inner.slots.lock().unwrap();
+        let mut list: Vec<(EndpointKey, ConnectionStatus)> = slots
             .iter()
             .map(|(key, slot)| (key.clone(), slot.status.clone()))
             .collect();
@@ -233,7 +267,6 @@ async fn run_endpoint(
                 work = rx.recv() => {
                     let Some(work) = work else { return };
                     match work {
-
                         Work::Pin => {
                             refs += 1;
                             idle_since = None;

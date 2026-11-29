@@ -135,7 +135,7 @@ impl ActionSettings {
 }
 
 /// Message from the property inspector.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 pub struct PiMessage {
     #[serde(default)]
     pub property_inspector: Option<String>,

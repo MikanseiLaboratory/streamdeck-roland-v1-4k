@@ -74,24 +74,6 @@ pub const DIAL_AUDIO_LEVEL: &str = "com.flowingspdg.roland.v14k.dial.audio.level
 /// Encoder: camera pan/tilt speed.
 pub const DIAL_CAMERA: &str = "com.flowingspdg.roland.v14k.dial.camera";
 
-/// Encoder action UUIDs (rendered on Stream Deck +).
-pub const ENCODER_ACTIONS: &[&str] = &[
-    DIAL_FADER,
-    DIAL_TRANSITION_TIME,
-    DIAL_DSK,
-    DIAL_PINP_POSITION,
-    DIAL_SPLIT_POSITION,
-    DIAL_ROI_ZOOM,
-    DIAL_ROI_POSITION,
-    DIAL_AUDIO_LEVEL,
-    DIAL_CAMERA,
-];
-
-/// `true` when the action is an encoder (dial) action.
-pub fn is_encoder_action(action: &str) -> bool {
-    ENCODER_ACTIONS.contains(&action)
-}
-
 /// A key-press gesture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Gesture {
@@ -656,11 +638,5 @@ mod tests {
         settings.op = "level".to_string();
         settings.level = "999".to_string();
         assert!(build_job(DSK, &settings, Gesture::Down).is_err());
-    }
-
-    #[test]
-    fn encoder_actions_are_classified() {
-        assert!(is_encoder_action(DIAL_FADER));
-        assert!(!is_encoder_action(SELECT_PGM));
     }
 }
