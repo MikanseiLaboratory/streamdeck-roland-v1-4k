@@ -450,12 +450,12 @@ dependencies = [
 [[package]]
 name = "roland-core"
 version = "0.2.0"
-source = "git+https://github.com/FlowingSPDG/roland-rs?rev=e4baa66#e4baa660f006d0eba46384eba30dd788c6626831"
+source = "git+https://github.com/MikanseiLaboratory/roland-rs?rev=bd72188#bd72188545572f30d1cc59c60054fb3acf413c2e"
 
 [[package]]
 name = "roland-rs"
 version = "0.2.0"
-source = "git+https://github.com/FlowingSPDG/roland-rs?rev=e4baa66#e4baa660f006d0eba46384eba30dd788c6626831"
+source = "git+https://github.com/MikanseiLaboratory/roland-rs?rev=bd72188#bd72188545572f30d1cc59c60054fb3acf413c2e"
 dependencies = [
  "roland-core",
  "tokio",
