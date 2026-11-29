@@ -8,71 +8,8 @@ use roland_rs::devices::v14k::types::{
     TestPattern, TestTone, Tilt, TransitionKind, TransitionTarget, TransitionTime, ZoomDirection,
 };
 
-use crate::settings::ActionSettings;
-
-/// PGM/A source select.
-pub const SELECT_PGM: &str = "com.flowingspdg.roland.v14k.select.pgm";
-/// PST/B source select.
-pub const SELECT_PST: &str = "com.flowingspdg.roland.v14k.select.pst";
-/// CUT.
-pub const CUT: &str = "com.flowingspdg.roland.v14k.cut";
-/// AUTO.
-pub const AUTO: &str = "com.flowingspdg.roland.v14k.auto";
-/// Output fade.
-pub const FTB: &str = "com.flowingspdg.roland.v14k.ftb";
-/// Transition kind and time.
-pub const TRANSITION: &str = "com.flowingspdg.roland.v14k.transition";
-/// PinP.
-pub const PINP: &str = "com.flowingspdg.roland.v14k.pinp";
-/// DSK.
-pub const DSK: &str = "com.flowingspdg.roland.v14k.dsk";
-/// SPLIT.
-pub const SPLIT: &str = "com.flowingspdg.roland.v14k.split";
-/// ROI mode.
-pub const ROI_MODE: &str = "com.flowingspdg.roland.v14k.roi.mode";
-/// Input assignment.
-pub const INPUT_ASSIGN: &str = "com.flowingspdg.roland.v14k.input.assign";
-/// Output assignment.
-pub const OUTPUT_ASSIGN: &str = "com.flowingspdg.roland.v14k.output.assign";
-/// Audio input.
-pub const AUDIO_INPUT: &str = "com.flowingspdg.roland.v14k.audio.input";
-/// Audio output.
-pub const AUDIO_OUTPUT: &str = "com.flowingspdg.roland.v14k.audio.output";
-/// Auto mixing.
-pub const AUTO_MIXING: &str = "com.flowingspdg.roland.v14k.auto.mixing";
-/// Auto switching.
-pub const AUTO_SWITCHING: &str = "com.flowingspdg.roland.v14k.auto.switching";
-/// Scene memory recall.
-pub const MEMORY: &str = "com.flowingspdg.roland.v14k.memory";
-/// Still capture.
-pub const STILL_CAPTURE: &str = "com.flowingspdg.roland.v14k.still.capture";
-/// Still delete.
-pub const STILL_DELETE: &str = "com.flowingspdg.roland.v14k.still.delete";
-/// PTZ camera.
-pub const CAMERA: &str = "com.flowingspdg.roland.v14k.camera";
-/// Test pattern / tone / HDCP.
-pub const SYSTEM: &str = "com.flowingspdg.roland.v14k.system";
-/// Raw command escape hatch.
-pub const CUSTOM: &str = "com.flowingspdg.roland.v14k.custom";
-
-/// Encoder: video fader.
-pub const DIAL_FADER: &str = "com.flowingspdg.roland.v14k.dial.fader";
-/// Encoder: transition time.
-pub const DIAL_TRANSITION_TIME: &str = "com.flowingspdg.roland.v14k.dial.transition.time";
-/// Encoder: DSK level / gain.
-pub const DIAL_DSK: &str = "com.flowingspdg.roland.v14k.dial.dsk";
-/// Encoder: PinP position.
-pub const DIAL_PINP_POSITION: &str = "com.flowingspdg.roland.v14k.dial.pinp.position";
-/// Encoder: SPLIT position.
-pub const DIAL_SPLIT_POSITION: &str = "com.flowingspdg.roland.v14k.dial.split.position";
-/// Encoder: ROI zoom.
-pub const DIAL_ROI_ZOOM: &str = "com.flowingspdg.roland.v14k.dial.roi.zoom";
-/// Encoder: ROI position.
-pub const DIAL_ROI_POSITION: &str = "com.flowingspdg.roland.v14k.dial.roi.position";
-/// Encoder: audio level.
-pub const DIAL_AUDIO_LEVEL: &str = "com.flowingspdg.roland.v14k.dial.audio.level";
-/// Encoder: camera pan/tilt speed.
-pub const DIAL_CAMERA: &str = "com.flowingspdg.roland.v14k.dial.camera";
+use crate::contracts::ActionSettings;
+use crate::kind::ActionKind;
 
 /// A key-press gesture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,60 +44,80 @@ impl Job {
 
 /// Build the command(s) for a key press.
 pub fn build_job(
-    action: &str,
+    kind: ActionKind,
     settings: &ActionSettings,
     gesture: Gesture,
 ) -> Result<Option<Job>, String> {
     let on = OnOff::from_bool(settings.state);
-    match action {
-        SELECT_PGM if gesture == Gesture::Down => Ok(Some(Job::one(command::pgm(parse_source(
-            &settings.source,
-        )?)))),
-        SELECT_PST if gesture == Gesture::Down => Ok(Some(Job::one(command::pst(parse_source(
-            &settings.source,
-        )?)))),
-        CUT if gesture == Gesture::Down => Ok(Some(Job::one(match settings.source.as_str() {
-            "" => command::cut(),
-            source => command::cut_to(parse_source(source)?),
-        }))),
-        AUTO if gesture == Gesture::Down => Ok(Some(Job::one(build_auto(settings)?))),
-        FTB if gesture == Gesture::Down => Ok(Some(Job::one(match settings.op.as_str() {
-            "set" => command::output_fade(on),
-            _ => command::output_fade_toggle(),
-        }))),
-        TRANSITION if gesture == Gesture::Down => Ok(Some(Job::one(build_transition(settings)?))),
-        PINP if gesture == Gesture::Down => Ok(Some(Job::one(match settings.op.as_str() {
-            "pgm_set" => command::pinp_pgm(on),
-            "pvw_toggle" => command::pinp_pvw_toggle(),
-            "pvw_set" => command::pinp_pvw(on),
-            _ => command::pinp_pgm_toggle(),
-        }))),
-        DSK if gesture == Gesture::Down => Ok(Some(Job::one(build_dsk(settings)?))),
-        SPLIT if gesture == Gesture::Down => Ok(Some(Job::one(match settings.op.as_str() {
-            "set" => command::split(on),
-            _ => command::split_toggle(),
-        }))),
-        ROI_MODE if gesture == Gesture::Down => Ok(Some(Job::one(match settings.op.as_str() {
-            "off" => command::roi_mode(OnOff::Off),
-            _ => command::roi_mode(OnOff::On),
-        }))),
-        INPUT_ASSIGN if gesture == Gesture::Down => Ok(Some(Job::one(command::input_assign(
-            parse_input_channel(&settings.input)?,
-            parse_input_assign(&settings.assign)?,
+    match kind {
+        ActionKind::SelectPgm if gesture == Gesture::Down => Ok(Some(Job::one(command::pgm(
+            parse_source(&settings.source)?,
         )))),
-        OUTPUT_ASSIGN if gesture == Gesture::Down => Ok(Some(Job::one(command::output_assign(
-            parse_output_port(&settings.output)?,
-            parse_output_assign(&settings.assign)?,
+        ActionKind::SelectPst if gesture == Gesture::Down => Ok(Some(Job::one(command::pst(
+            parse_source(&settings.source)?,
         )))),
-        AUDIO_INPUT if gesture == Gesture::Down => Ok(Some(Job::one(build_audio_input(settings)?))),
-        AUDIO_OUTPUT if gesture == Gesture::Down => {
+        ActionKind::Cut if gesture == Gesture::Down => {
+            Ok(Some(Job::one(match settings.source.as_str() {
+                "" => command::cut(),
+                source => command::cut_to(parse_source(source)?),
+            })))
+        }
+        ActionKind::Auto if gesture == Gesture::Down => Ok(Some(Job::one(build_auto(settings)?))),
+        ActionKind::Ftb if gesture == Gesture::Down => {
+            Ok(Some(Job::one(match settings.op.as_str() {
+                "set" => command::output_fade(on),
+                _ => command::output_fade_toggle(),
+            })))
+        }
+        ActionKind::Transition if gesture == Gesture::Down => {
+            Ok(Some(Job::one(build_transition(settings)?)))
+        }
+        ActionKind::Pinp if gesture == Gesture::Down => {
+            Ok(Some(Job::one(match settings.op.as_str() {
+                "pgm_set" => command::pinp_pgm(on),
+                "pvw_toggle" => command::pinp_pvw_toggle(),
+                "pvw_set" => command::pinp_pvw(on),
+                _ => command::pinp_pgm_toggle(),
+            })))
+        }
+        ActionKind::Dsk if gesture == Gesture::Down => Ok(Some(Job::one(build_dsk(settings)?))),
+        ActionKind::Split if gesture == Gesture::Down => {
+            Ok(Some(Job::one(match settings.op.as_str() {
+                "set" => command::split(on),
+                _ => command::split_toggle(),
+            })))
+        }
+        ActionKind::RoiMode if gesture == Gesture::Down => {
+            Ok(Some(Job::one(match settings.op.as_str() {
+                "off" => command::roi_mode(OnOff::Off),
+                _ => command::roi_mode(OnOff::On),
+            })))
+        }
+        ActionKind::InputAssign if gesture == Gesture::Down => {
+            Ok(Some(Job::one(command::input_assign(
+                parse_input_channel(&settings.input)?,
+                parse_input_assign(&settings.assign)?,
+            ))))
+        }
+        ActionKind::OutputAssign if gesture == Gesture::Down => {
+            Ok(Some(Job::one(command::output_assign(
+                parse_output_port(&settings.output)?,
+                parse_output_assign(&settings.assign)?,
+            ))))
+        }
+        ActionKind::AudioInput if gesture == Gesture::Down => {
+            Ok(Some(Job::one(build_audio_input(settings)?)))
+        }
+        ActionKind::AudioOutput if gesture == Gesture::Down => {
             Ok(Some(Job::one(build_audio_output(settings)?)))
         }
-        AUTO_MIXING if gesture == Gesture::Down => Ok(Some(Job::one(match settings.op.as_str() {
-            "set" => command::auto_mixing(on),
-            _ => command::auto_mixing_toggle(),
-        }))),
-        AUTO_SWITCHING if gesture == Gesture::Down => {
+        ActionKind::AutoMixing if gesture == Gesture::Down => {
+            Ok(Some(Job::one(match settings.op.as_str() {
+                "set" => command::auto_mixing(on),
+                _ => command::auto_mixing_toggle(),
+            })))
+        }
+        ActionKind::AutoSwitching if gesture == Gesture::Down => {
             Ok(Some(Job::one(match settings.op.as_str() {
                 "set" => command::auto_switching(on),
                 "scan" => command::input_scan(
@@ -170,10 +127,10 @@ pub fn build_job(
                 _ => command::auto_switching_toggle(),
             })))
         }
-        MEMORY if gesture == Gesture::Down => Ok(Some(Job::one(command::load_memory(
+        ActionKind::Memory if gesture == Gesture::Down => Ok(Some(Job::one(command::load_memory(
             parse_memory_slot(&settings.slot)?,
         )))),
-        STILL_CAPTURE if gesture == Gesture::Down => {
+        ActionKind::StillCapture if gesture == Gesture::Down => {
             let sequence = command::capture_still(
                 parse_still_source(&settings.still_source)?,
                 parse_still_target(&settings.still_target)?,
@@ -183,16 +140,18 @@ pub fn build_job(
                 roland_rs::devices::v14k::CAPTURE_SETTLE_MS,
             )))
         }
-        STILL_DELETE if gesture == Gesture::Down => {
+        ActionKind::StillDelete if gesture == Gesture::Down => {
             let sequence = command::delete_still(parse_still_delete(&settings.still_target)?);
             Ok(Some(Job::sequence(
                 sequence.to_vec(),
                 roland_rs::devices::v14k::CAPTURE_SETTLE_MS,
             )))
         }
-        CAMERA => build_camera(settings, gesture),
-        SYSTEM if gesture == Gesture::Down => Ok(Some(Job::one(build_system(settings)?))),
-        CUSTOM if gesture == Gesture::Down => {
+        ActionKind::Camera => build_camera(settings, gesture),
+        ActionKind::System if gesture == Gesture::Down => {
+            Ok(Some(Job::one(build_system(settings)?)))
+        }
+        ActionKind::Custom if gesture == Gesture::Down => {
             let text = settings.custom.trim();
             if text.is_empty() {
                 return Err("custom command is empty".to_string());
@@ -201,7 +160,7 @@ pub fn build_job(
             Ok(Some(Job::one(raw_command(text))))
         }
         _ if gesture == Gesture::Up => Ok(None),
-        _ => Err(format!("unknown action {action}")),
+        _ => Err(format!("unknown keypad action {kind:?}")),
     }
 }
 
@@ -501,16 +460,16 @@ mod tests {
             ..ActionSettings::default()
         };
         assert_eq!(
-            body(build_job(SELECT_PGM, &settings, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::SelectPgm, &settings, Gesture::Down).unwrap()),
             "PGM:HDMI2;"
         );
         assert_eq!(
-            body(build_job(CUT, &settings, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Cut, &settings, Gesture::Down).unwrap()),
             "CUT:HDMI2;"
         );
         settings.source = String::new();
         assert_eq!(
-            body(build_job(CUT, &settings, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Cut, &settings, Gesture::Down).unwrap()),
             "CUT;"
         );
     }
@@ -521,11 +480,11 @@ mod tests {
         settings.target = "OUTPUTFADE".to_string();
         settings.time = "25".to_string();
         assert_eq!(
-            body(build_job(TRANSITION, &settings, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Transition, &settings, Gesture::Down).unwrap()),
             "TIM:OUTPUTFADE,25;"
         );
         assert_eq!(
-            body(build_job(TRANSITION, &with_op("wipe"), Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Transition, &with_op("wipe"), Gesture::Down).unwrap()),
             "TRS:WIPE;"
         );
     }
@@ -535,17 +494,17 @@ mod tests {
         let mut settings = with_op("level");
         settings.level = "200".to_string();
         assert_eq!(
-            body(build_job(DSK, &settings, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Dsk, &settings, Gesture::Down).unwrap()),
             "KYL:DSK1,200;"
         );
         assert_eq!(
-            body(build_job(DSK, &with_op("pgm_toggle"), Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Dsk, &with_op("pgm_toggle"), Gesture::Down).unwrap()),
             "DSK:DSK1;"
         );
         let mut source = with_op("source");
         source.source = "STILL1".to_string();
         assert_eq!(
-            body(build_job(DSK, &source, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Dsk, &source, Gesture::Down).unwrap()),
             "DSS:DSK1,STILL1;"
         );
     }
@@ -556,14 +515,14 @@ mod tests {
         settings.input = "XLR1".to_string();
         settings.level = "-INF".to_string();
         assert_eq!(
-            body(build_job(AUDIO_INPUT, &settings, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::AudioInput, &settings, Gesture::Down).unwrap()),
             "IAL:XLR1,-INF;"
         );
         let mut output = with_op("level");
         output.bus = "MAIN".to_string();
         output.level = "-50".to_string();
         assert_eq!(
-            body(build_job(AUDIO_OUTPUT, &output, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::AudioOutput, &output, Gesture::Down).unwrap()),
             "OAL:MAIN,-50;"
         );
         let assign = with_op("assign");
@@ -571,7 +530,7 @@ mod tests {
         assign.output = "PHONES".to_string();
         assign.assign = "MONITOR".to_string();
         assert_eq!(
-            body(build_job(AUDIO_OUTPUT, &assign, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::AudioOutput, &assign, Gesture::Down).unwrap()),
             "AOS:PHONES,MONITOR;"
         );
     }
@@ -583,7 +542,7 @@ mod tests {
             still_target: "STILL2".to_string(),
             ..ActionSettings::default()
         };
-        let job = build_job(STILL_CAPTURE, &settings, Gesture::Down)
+        let job = build_job(ActionKind::StillCapture, &settings, Gesture::Down)
             .unwrap()
             .unwrap();
         assert_eq!(job.commands.len(), 3);
@@ -600,18 +559,18 @@ mod tests {
         settings.pan = "LEFT".to_string();
         settings.tilt = "UP".to_string();
         assert_eq!(
-            body(build_job(CAMERA, &settings, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Camera, &settings, Gesture::Down).unwrap()),
             "CAMPT:CAMERA2,LEFT,UP;"
         );
         assert_eq!(
-            body(build_job(CAMERA, &settings, Gesture::Up).unwrap()),
+            body(build_job(ActionKind::Camera, &settings, Gesture::Up).unwrap()),
             "CAMPT:CAMERA2,STOP,STOP;"
         );
         let mut preset = with_op("preset");
         preset.camera = "CAMERA2".to_string();
         preset.preset = "12".to_string();
         assert_eq!(
-            body(build_job(CAMERA, &preset, Gesture::Down).unwrap()),
+            body(build_job(ActionKind::Camera, &preset, Gesture::Down).unwrap()),
             "CAMPR:CAMERA2,PRESET12;"
         );
     }
@@ -622,7 +581,7 @@ mod tests {
             custom: "PGM:HDMI4".to_string(),
             ..ActionSettings::default()
         };
-        let job = build_job(CUSTOM, &settings, Gesture::Down)
+        let job = build_job(ActionKind::Custom, &settings, Gesture::Down)
             .unwrap()
             .unwrap();
         assert_eq!(job.commands[0].encode_line(), "PGM:HDMI4;\n");
@@ -634,9 +593,9 @@ mod tests {
             source: "HDMI9".to_string(),
             ..ActionSettings::default()
         };
-        assert!(build_job(SELECT_PGM, &settings, Gesture::Down).is_err());
+        assert!(build_job(ActionKind::SelectPgm, &settings, Gesture::Down).is_err());
         settings.op = "level".to_string();
         settings.level = "999".to_string();
-        assert!(build_job(DSK, &settings, Gesture::Down).is_err());
+        assert!(build_job(ActionKind::Dsk, &settings, Gesture::Down).is_err());
     }
 }

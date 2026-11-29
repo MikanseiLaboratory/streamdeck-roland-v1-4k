@@ -12,12 +12,9 @@ use roland_rs::devices::v14k::types::{
 };
 use roland_rs::devices::v14k::V14kState;
 
-use crate::actions::{
-    parse_audio_bus, parse_audio_input, parse_camera, parse_roi, DIAL_AUDIO_LEVEL, DIAL_CAMERA,
-    DIAL_DSK, DIAL_FADER, DIAL_PINP_POSITION, DIAL_ROI_POSITION, DIAL_ROI_ZOOM,
-    DIAL_SPLIT_POSITION, DIAL_TRANSITION_TIME,
-};
-use crate::settings::ActionSettings;
+use crate::contracts::ActionSettings;
+use crate::kind::ActionKind;
+use crate::ops::{parse_audio_bus, parse_audio_input, parse_camera, parse_roi};
 
 /// Per-context dial state.
 #[derive(Debug, Clone, Default)]
@@ -41,7 +38,7 @@ pub enum DialOutcome {
 
 /// Handle a rotation.
 pub fn rotate(
-    action: &str,
+    kind: ActionKind,
     settings: &ActionSettings,
     state: &V14kState,
     dial: &mut DialState,
@@ -53,12 +50,12 @@ pub fn rotate(
     }
     let base = dial
         .value
-        .or_else(|| read_value(action, settings, state, dial))
-        .unwrap_or_else(|| default_value(action));
-    let step = step_size(action, pressed) * ticks;
-    let next = clamp(base + step as i32, action);
+        .or_else(|| read_value(kind, settings, state, dial))
+        .unwrap_or_else(|| default_value(kind));
+    let step = step_size(kind, pressed) * ticks;
+    let next = clamp(base + step as i32, kind);
     dial.value = Some(next);
-    match build_value_command(action, settings, state, dial, next) {
+    match build_value_command(kind, settings, state, dial, next) {
         Some(command) => DialOutcome::Command(command),
         None => DialOutcome::None,
     }
@@ -66,18 +63,18 @@ pub fn rotate(
 
 /// Handle an encoder press.
 pub fn press(
-    action: &str,
+    kind: ActionKind,
     settings: &ActionSettings,
     state: &V14kState,
     _dial: &mut DialState,
 ) -> DialOutcome {
-    let command = match action {
-        DIAL_FADER => Some(command::cut()),
-        DIAL_TRANSITION_TIME => Some(command::auto()),
-        DIAL_DSK => Some(command::dsk_pgm_toggle()),
-        DIAL_PINP_POSITION => Some(command::pinp_pgm_toggle()),
-        DIAL_SPLIT_POSITION => Some(command::split_toggle()),
-        DIAL_ROI_ZOOM | DIAL_ROI_POSITION => {
+    let command = match kind {
+        ActionKind::DialFader => Some(command::cut()),
+        ActionKind::DialTransitionTime => Some(command::auto()),
+        ActionKind::DialDsk => Some(command::dsk_pgm_toggle()),
+        ActionKind::DialPinpPosition => Some(command::pinp_pgm_toggle()),
+        ActionKind::DialSplitPosition => Some(command::split_toggle()),
+        ActionKind::DialRoiZoom | ActionKind::DialRoiPosition => {
             let next = if state.roi_mode == Some(OnOff::On) {
                 OnOff::Off
             } else {
@@ -85,8 +82,8 @@ pub fn press(
             };
             Some(command::roi_mode(next))
         }
-        DIAL_AUDIO_LEVEL => audio_mute_command(settings, None),
-        DIAL_CAMERA => parse_camera(&settings.camera)
+        ActionKind::DialAudioLevel => audio_mute_command(settings, None),
+        ActionKind::DialCamera => parse_camera(&settings.camera)
             .ok()
             .map(|camera| command::camera_auto_focus(camera, OnOff::On)),
         _ => None,
@@ -99,34 +96,34 @@ pub fn press(
 
 /// Handle a touch tap.
 pub fn touch(
-    action: &str,
+    kind: ActionKind,
     settings: &ActionSettings,
     _state: &V14kState,
     dial: &mut DialState,
 ) -> DialOutcome {
-    match action {
-        DIAL_FADER => DialOutcome::Command(command::auto()),
-        DIAL_TRANSITION_TIME => {
+    match kind {
+        ActionKind::DialFader => DialOutcome::Command(command::auto()),
+        ActionKind::DialTransitionTime => {
             dial.alt = (dial.alt + 1) % 4;
             DialOutcome::Refresh
         }
-        DIAL_DSK | DIAL_PINP_POSITION | DIAL_ROI_POSITION => {
+        ActionKind::DialDsk | ActionKind::DialPinpPosition | ActionKind::DialRoiPosition => {
             dial.alt = if dial.alt == 0 { 1 } else { 0 };
             DialOutcome::Refresh
         }
-        DIAL_SPLIT_POSITION => {
+        ActionKind::DialSplitPosition => {
             dial.alt = (dial.alt + 1) % 3;
             DialOutcome::Refresh
         }
-        DIAL_ROI_ZOOM => {
+        ActionKind::DialRoiZoom => {
             dial.alt = (dial.alt + 1) % 4;
             DialOutcome::Refresh
         }
-        DIAL_AUDIO_LEVEL => match audio_mute_command(settings, Some(true)) {
+        ActionKind::DialAudioLevel => match audio_mute_command(settings, Some(true)) {
             Some(command) => DialOutcome::Command(command),
             None => DialOutcome::None,
         },
-        DIAL_CAMERA => parse_camera(&settings.camera)
+        ActionKind::DialCamera => parse_camera(&settings.camera)
             .ok()
             .map(|camera| DialOutcome::Command(command::camera_zoom_reset(camera)))
             .unwrap_or(DialOutcome::None),
@@ -136,22 +133,22 @@ pub fn touch(
 
 /// Title and value shown on the dial display.
 pub fn feedback(
-    action: &str,
+    kind: ActionKind,
     settings: &ActionSettings,
     state: &V14kState,
     dial: &DialState,
 ) -> (String, String) {
     let value = dial
         .value
-        .or_else(|| read_value(action, settings, state, dial));
-    match action {
-        DIAL_FADER => (
+        .or_else(|| read_value(kind, settings, state, dial));
+    match kind {
+        ActionKind::DialFader => (
             "Fader".to_string(),
             value
                 .map(|v| v.to_string())
                 .unwrap_or_else(|| "-".to_string()),
         ),
-        DIAL_TRANSITION_TIME => {
+        ActionKind::DialTransitionTime => {
             let target = transition_target(settings, dial);
             let tenths = value.unwrap_or(10).max(0);
             (
@@ -159,7 +156,7 @@ pub fn feedback(
                 format!("{}.{}s", tenths / 10, tenths % 10),
             )
         }
-        DIAL_DSK => (
+        ActionKind::DialDsk => (
             if dial.alt == 0 {
                 "DSK Level"
             } else {
@@ -170,11 +167,11 @@ pub fn feedback(
                 .map(|v| v.to_string())
                 .unwrap_or_else(|| "-".to_string()),
         ),
-        DIAL_PINP_POSITION => (
+        ActionKind::DialPinpPosition => (
             if dial.alt == 0 { "PinP H" } else { "PinP V" }.to_string(),
             percent(value.unwrap_or(0)),
         ),
-        DIAL_SPLIT_POSITION => (
+        ActionKind::DialSplitPosition => (
             match dial.alt {
                 1 => "SPLIT PST",
                 2 => "SPLIT Center",
@@ -183,21 +180,21 @@ pub fn feedback(
             .to_string(),
             percent(value.unwrap_or(0)),
         ),
-        DIAL_ROI_ZOOM => {
+        ActionKind::DialRoiZoom => {
             let roi = Roi::new(dial.alt + 1).unwrap_or(Roi::ROI1);
             (
                 format!("{roi} Zoom"),
                 format!("{:.1}%", value.unwrap_or(1000) as f32 / 10.0),
             )
         }
-        DIAL_ROI_POSITION => {
+        ActionKind::DialRoiPosition => {
             let roi = parse_roi(&settings.roi).unwrap_or(Roi::ROI1);
             (
                 format!("{roi} {}", if dial.alt == 0 { "H" } else { "V" }),
                 percent(value.unwrap_or(0)),
             )
         }
-        DIAL_AUDIO_LEVEL => (
+        ActionKind::DialAudioLevel => (
             audio_label(settings),
             match value {
                 Some(level) if level <= -801 => "-INF".to_string(),
@@ -205,7 +202,7 @@ pub fn feedback(
                 None => "-".to_string(),
             },
         ),
-        DIAL_CAMERA => (
+        ActionKind::DialCamera => (
             format!("{} Speed", settings.camera),
             value.unwrap_or(12).to_string(),
         ),
@@ -234,82 +231,82 @@ fn transition_target(settings: &ActionSettings, dial: &DialState) -> TransitionT
     }
 }
 
-fn step_size(action: &str, pressed: bool) -> i64 {
+fn step_size(kind: ActionKind, pressed: bool) -> i64 {
     let coarse = if pressed { 10 } else { 1 };
-    match action {
-        DIAL_FADER => 16 * coarse,
-        DIAL_TRANSITION_TIME => coarse,
-        DIAL_ROI_ZOOM => 10 * coarse,
+    match kind {
+        ActionKind::DialFader => 16 * coarse,
+        ActionKind::DialTransitionTime => coarse,
+        ActionKind::DialRoiZoom => 10 * coarse,
         _ => coarse,
     }
 }
 
-fn default_value(action: &str) -> i32 {
-    match action {
-        DIAL_TRANSITION_TIME => 10,
-        DIAL_DSK => 128,
-        DIAL_ROI_ZOOM => 1000,
-        DIAL_AUDIO_LEVEL => 0,
-        DIAL_CAMERA => 12,
+fn default_value(kind: ActionKind) -> i32 {
+    match kind {
+        ActionKind::DialTransitionTime => 10,
+        ActionKind::DialDsk => 128,
+        ActionKind::DialRoiZoom => 1000,
+        ActionKind::DialAudioLevel => 0,
+        ActionKind::DialCamera => 12,
         _ => 0,
     }
 }
 
-fn clamp(value: i32, action: &str) -> i32 {
-    let (min, max) = match action {
-        DIAL_FADER => (0, VideoFaderLevel::MAX as i32),
-        DIAL_TRANSITION_TIME => (0, TransitionTime::MAX as i32),
-        DIAL_DSK => (0, 255),
-        DIAL_PINP_POSITION => (-500, 500),
-        DIAL_SPLIT_POSITION => (-500, 500),
-        DIAL_ROI_ZOOM => (RoiZoom::MIN as i32, RoiZoom::MAX as i32),
-        DIAL_ROI_POSITION => (-1920, 1920),
-        DIAL_AUDIO_LEVEL => (
+fn clamp(value: i32, kind: ActionKind) -> i32 {
+    let (min, max) = match kind {
+        ActionKind::DialFader => (0, VideoFaderLevel::MAX as i32),
+        ActionKind::DialTransitionTime => (0, TransitionTime::MAX as i32),
+        ActionKind::DialDsk => (0, 255),
+        ActionKind::DialPinpPosition => (-500, 500),
+        ActionKind::DialSplitPosition => (-500, 500),
+        ActionKind::DialRoiZoom => (RoiZoom::MIN as i32, RoiZoom::MAX as i32),
+        ActionKind::DialRoiPosition => (-1920, 1920),
+        ActionKind::DialAudioLevel => (
             AudioLevel::NEG_INF.as_i16() as i32,
             AudioLevel::MAX_TENTHS as i32,
         ),
-        DIAL_CAMERA => (1, 24),
+        ActionKind::DialCamera => (1, 24),
         _ => (0, 4095),
     };
     value.clamp(min, max)
 }
 
 fn read_value(
-    action: &str,
+    kind: ActionKind,
     settings: &ActionSettings,
     state: &V14kState,
     dial: &DialState,
 ) -> Option<i32> {
-    match action {
-        DIAL_FADER => state.video_fader.map(i32::from),
-        DIAL_TRANSITION_TIME => {
+    match kind {
+        ActionKind::DialFader => state.video_fader.map(i32::from),
+        ActionKind::DialTransitionTime => {
             let target = transition_target(settings, dial);
             state.transition_time[usize::from(target.index())].map(i32::from)
         }
-        DIAL_DSK => {
+        ActionKind::DialDsk => {
             if dial.alt == 0 {
                 state.dsk_level.map(i32::from)
             } else {
                 state.dsk_gain.map(i32::from)
             }
         }
-        DIAL_PINP_POSITION => state.pinp_position.map(|position| {
+        ActionKind::DialPinpPosition => state.pinp_position.map(|position| {
             if dial.alt == 0 {
                 i32::from(position.h)
             } else {
                 i32::from(position.v)
             }
         }),
-        DIAL_SPLIT_POSITION => state.split_position.map(|position| match dial.alt {
+        ActionKind::DialSplitPosition => state.split_position.map(|position| match dial.alt {
             1 => i32::from(position.pst),
             2 => i32::from(position.center),
             _ => i32::from(position.pgm),
         }),
-        DIAL_ROI_ZOOM => {
+        ActionKind::DialRoiZoom => {
             let roi = Roi::new(dial.alt + 1).unwrap_or(Roi::ROI1);
             state.roi_zoom[usize::from(roi.index())].map(|zoom| i32::from(zoom.as_u16()))
         }
-        DIAL_ROI_POSITION => {
+        ActionKind::DialRoiPosition => {
             let roi = parse_roi(&settings.roi).unwrap_or(Roi::ROI1);
             state.roi_position[usize::from(roi.index())].map(|position| {
                 if dial.alt == 0 {
@@ -319,7 +316,7 @@ fn read_value(
                 }
             })
         }
-        DIAL_AUDIO_LEVEL => {
+        ActionKind::DialAudioLevel => {
             if settings.op == "output" {
                 parse_audio_bus(&settings.bus)
                     .ok()
@@ -337,23 +334,23 @@ fn read_value(
 }
 
 fn build_value_command(
-    action: &str,
+    kind: ActionKind,
     settings: &ActionSettings,
     state: &V14kState,
     dial: &DialState,
     value: i32,
 ) -> Option<V14kCommand> {
-    match action {
-        DIAL_FADER => VideoFaderLevel::new(value as u16)
+    match kind {
+        ActionKind::DialFader => VideoFaderLevel::new(value as u16)
             .ok()
             .map(command::video_fader),
-        DIAL_TRANSITION_TIME => {
+        ActionKind::DialTransitionTime => {
             let target = transition_target(settings, dial);
             TransitionTime::new(value as u8)
                 .ok()
                 .map(|time| command::transition_time(target, time))
         }
-        DIAL_DSK => {
+        ActionKind::DialDsk => {
             let level = DskLevel::new(value as u8);
             Some(if dial.alt == 0 {
                 command::dsk_level(level)
@@ -361,7 +358,7 @@ fn build_value_command(
                 command::dsk_gain(level)
             })
         }
-        DIAL_PINP_POSITION => {
+        ActionKind::DialPinpPosition => {
             let current = state.pinp_position.unwrap_or(PinpPosition { h: 0, v: 0 });
             let position = if dial.alt == 0 {
                 PinpPosition::new(value as i16, current.v)
@@ -370,7 +367,7 @@ fn build_value_command(
             };
             position.ok().map(command::pinp_position)
         }
-        DIAL_SPLIT_POSITION => {
+        ActionKind::DialSplitPosition => {
             let current = state.split_position.unwrap_or(SplitPosition {
                 pgm: 0,
                 pst: 0,
@@ -383,13 +380,13 @@ fn build_value_command(
             };
             position.ok().map(command::split_position)
         }
-        DIAL_ROI_ZOOM => {
+        ActionKind::DialRoiZoom => {
             let roi = Roi::new(dial.alt + 1).unwrap_or(Roi::ROI1);
             RoiZoom::new(value as u16)
                 .ok()
                 .map(|zoom| command::roi_zoom(roi, zoom))
         }
-        DIAL_ROI_POSITION => {
+        ActionKind::DialRoiPosition => {
             let roi = parse_roi(&settings.roi).unwrap_or(Roi::ROI1);
             let current =
                 state.roi_position[usize::from(roi.index())].unwrap_or(RoiPosition { h: 0, v: 0 });
@@ -402,7 +399,7 @@ fn build_value_command(
                 .ok()
                 .map(|position| command::roi_position(roi, position))
         }
-        DIAL_AUDIO_LEVEL => {
+        ActionKind::DialAudioLevel => {
             let level = AudioLevel::from_tenths(value as i16).ok()?;
             if settings.op == "output" {
                 let bus = parse_audio_bus(&settings.bus).ok()?;
@@ -412,7 +409,7 @@ fn build_value_command(
                 Some(command::audio_input_level(input, level))
             }
         }
-        DIAL_CAMERA => {
+        ActionKind::DialCamera => {
             let camera = parse_camera(&settings.camera).ok()?;
             let speed = roland_rs::devices::v14k::types::PtSpeed::new(value as u8).ok()?;
             Some(command::camera_pt_speed(camera, speed))
@@ -459,9 +456,23 @@ mod tests {
     fn fader_rotates_in_sixteenths() {
         let state = V14kState::default();
         let mut dial = DialState::default();
-        let outcome = rotate(DIAL_FADER, &settings(""), &state, &mut dial, 1, false);
+        let outcome = rotate(
+            ActionKind::DialFader,
+            &settings(""),
+            &state,
+            &mut dial,
+            1,
+            false,
+        );
         assert_eq!(command_text(outcome), "VFL:16;");
-        let outcome = rotate(DIAL_FADER, &settings(""), &state, &mut dial, 1, true);
+        let outcome = rotate(
+            ActionKind::DialFader,
+            &settings(""),
+            &state,
+            &mut dial,
+            1,
+            true,
+        );
         assert_eq!(command_text(outcome), "VFL:176;");
         assert_eq!(dial.value, Some(176));
     }
@@ -473,10 +484,24 @@ mod tests {
             value: Some(4090),
             alt: 0,
         };
-        let outcome = rotate(DIAL_FADER, &settings(""), &state, &mut dial, 5, false);
+        let outcome = rotate(
+            ActionKind::DialFader,
+            &settings(""),
+            &state,
+            &mut dial,
+            5,
+            false,
+        );
         assert_eq!(command_text(outcome), "VFL:4095;");
         dial.value = Some(5);
-        let outcome = rotate(DIAL_FADER, &settings(""), &state, &mut dial, -5, false);
+        let outcome = rotate(
+            ActionKind::DialFader,
+            &settings(""),
+            &state,
+            &mut dial,
+            -5,
+            false,
+        );
         assert_eq!(command_text(outcome), "VFL:0;");
     }
 
@@ -488,13 +513,20 @@ mod tests {
             alt: 1,
         };
         assert_eq!(
-            command_text(rotate(DIAL_DSK, &settings(""), &state, &mut dial, 2, false)),
+            command_text(rotate(
+                ActionKind::DialDsk,
+                &settings(""),
+                &state,
+                &mut dial,
+                2,
+                false
+            )),
             "KYG:DSK1,130;"
         );
         dial.alt = 0;
         assert_eq!(
             command_text(rotate(
-                DIAL_DSK,
+                ActionKind::DialDsk,
                 &settings(""),
                 &state,
                 &mut dial,
@@ -510,13 +542,18 @@ mod tests {
         let state = V14kState::default();
         let mut dial = DialState::default();
         assert_eq!(
-            touch(DIAL_PINP_POSITION, &settings(""), &state, &mut dial),
+            touch(
+                ActionKind::DialPinpPosition,
+                &settings(""),
+                &state,
+                &mut dial
+            ),
             DialOutcome::Refresh
         );
         assert_eq!(dial.alt, 1);
         assert_eq!(
             command_text(rotate(
-                DIAL_PINP_POSITION,
+                ActionKind::DialPinpPosition,
                 &settings(""),
                 &state,
                 &mut dial,
@@ -538,7 +575,7 @@ mod tests {
         settings.input = "XLR1".to_string();
         assert_eq!(
             command_text(rotate(
-                DIAL_AUDIO_LEVEL,
+                ActionKind::DialAudioLevel,
                 &settings,
                 &state,
                 &mut dial,
@@ -558,7 +595,7 @@ mod tests {
         };
         assert_eq!(
             command_text(rotate(
-                DIAL_ROI_ZOOM,
+                ActionKind::DialRoiZoom,
                 &settings(""),
                 &state,
                 &mut dial,
@@ -567,7 +604,7 @@ mod tests {
             )),
             "ROIZM:ROI3,1010;"
         );
-        let (title, value) = feedback(DIAL_ROI_ZOOM, &settings(""), &state, &dial);
+        let (title, value) = feedback(ActionKind::DialRoiZoom, &settings(""), &state, &dial);
         assert_eq!(title, "ROI3 Zoom");
         assert_eq!(value, "101.0%");
     }
@@ -577,7 +614,7 @@ mod tests {
         let mut dial = DialState::default();
         assert_eq!(
             command_text(press(
-                DIAL_FADER,
+                ActionKind::DialFader,
                 &settings(""),
                 &V14kState::default(),
                 &mut dial
@@ -586,7 +623,7 @@ mod tests {
         );
         assert_eq!(
             command_text(press(
-                DIAL_TRANSITION_TIME,
+                ActionKind::DialTransitionTime,
                 &settings(""),
                 &V14kState::default(),
                 &mut dial
@@ -595,7 +632,7 @@ mod tests {
         );
         assert_eq!(
             command_text(press(
-                DIAL_SPLIT_POSITION,
+                ActionKind::DialSplitPosition,
                 &settings(""),
                 &V14kState::default(),
                 &mut dial
@@ -610,7 +647,12 @@ mod tests {
             video_fader: Some(2048),
             ..V14kState::default()
         };
-        let (title, value) = feedback(DIAL_FADER, &settings(""), &state, &DialState::default());
+        let (title, value) = feedback(
+            ActionKind::DialFader,
+            &settings(""),
+            &state,
+            &DialState::default(),
+        );
         assert_eq!(title, "Fader");
         assert_eq!(value, "2048");
 
@@ -618,7 +660,7 @@ mod tests {
             value: None,
             alt: 1,
         };
-        let (title, value) = feedback(DIAL_PINP_POSITION, &settings(""), &state, &dial);
+        let (title, value) = feedback(ActionKind::DialPinpPosition, &settings(""), &state, &dial);
         assert_eq!(title, "PinP V");
         assert_eq!(value, "0.0%");
     }

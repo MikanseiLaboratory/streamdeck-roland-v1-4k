@@ -1,130 +1,142 @@
-name: Release
+name: release
 
 on:
   push:
     tags:
-      - "v*"
+      - "v[0-9]+.[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+.[0-9]+-alpha.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"
 
 permissions:
   contents: write
 
+env:
+  PLUGIN_ID: dev.mikanseilaboratory.v14k
+  CARGO_TERM_COLOR: always
+
 jobs:
-  build:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: streamdeck-roland-v1-4k
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: cargo test --workspace
+        working-directory: streamdeck-roland-v1-4k
+      - run: cargo run -p v14k-plugin --bin typegen
+        working-directory: streamdeck-roland-v1-4k
+      - run: npm ci
+        working-directory: streamdeck-roland-v1-4k/pi
+      - run: npm run build
+        working-directory: streamdeck-roland-v1-4k/pi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: property-inspector
+          path: streamdeck-roland-v1-4k/plugin/dev.mikanseilaboratory.v14k.sdPlugin/propertyinspector
+
+  binary:
+    needs: test
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
-            artifact: windows
+            target: x86_64-pc-windows-msvc
+            artifact: win-x64
+            binary: plugin.exe
           - os: macos-latest
-            artifact: macos
+            target: aarch64-apple-darwin
+            artifact: osx-arm64
+            binary: plugin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            artifact: osx-x64
+            binary: plugin
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-
+      - uses: actions/checkout@v4
+        with:
+          path: streamdeck-roland-v1-4k
       - uses: dtolnay/rust-toolchain@stable
-
-      - name: Build Windows
-        if: runner.os == 'Windows'
-        run: cargo build --release
-
-      - name: Stage Windows binary
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path plugin/com.flowingspdg.roland.v14k.sdPlugin/bin | Out-Null
-          Copy-Item target/release/plugin.exe plugin/com.flowingspdg.roland.v14k.sdPlugin/bin/plugin.exe
-
-      - name: Build macOS universal
-        if: runner.os == 'macOS'
-        run: |
-          rustup target add x86_64-apple-darwin aarch64-apple-darwin
-          cargo build --release --target aarch64-apple-darwin
-          cargo build --release --target x86_64-apple-darwin
-          mkdir -p plugin/com.flowingspdg.roland.v14k.sdPlugin/bin
-          lipo -create -output plugin/com.flowingspdg.roland.v14k.sdPlugin/bin/plugin \
-            target/aarch64-apple-darwin/release/plugin \
-            target/x86_64-apple-darwin/release/plugin
-
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build -p v14k-plugin --release --bin plugin --target ${{ matrix.target }}
+        working-directory: streamdeck-roland-v1-4k
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: plugin/com.flowingspdg.roland.v14k.sdPlugin
+          path: streamdeck-roland-v1-4k/target/${{ matrix.target }}/release/${{ matrix.binary }}
 
-  release:
-    needs: build
-    runs-on: ubuntu-latest
+  package:
+    needs: binary
+    runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
-
+      - uses: actions/checkout@v4
+        with:
+          path: streamdeck-roland-v1-4k
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
       - uses: actions/download-artifact@v4
         with:
-          path: artifacts
-
-      - name: Pack .streamDeckPlugin
-        env:
-          TAG: ${{ github.ref_name }}
+          path: streamdeck-roland-v1-4k/build
+      - name: Assemble plugin
+        working-directory: streamdeck-roland-v1-4k
         run: |
           set -euo pipefail
-          PLUGIN=com.flowingspdg.roland.v14k.sdPlugin
-          VERSION="${TAG#v}"
-          if [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            PLUGIN_VERSION="${BASH_REMATCH[1]}"
-          elif [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)-(alpha|beta|rc)(\.[0-9]+)?$ ]]; then
-            PLUGIN_VERSION="${BASH_REMATCH[1]}"
-          else
-            echo "::error::Unsupported tag '${TAG}'. Use v0.1.0.0 for a Release, or v0.1.0.0-alpha.1 / v0.1.0.0-beta.1 / v0.1.0.0-rc.1 for a Pre-release."
-            exit 1
-          fi
-          export PLUGIN_VERSION
-          rm -rf dist
-          mkdir -p "dist/${PLUGIN}/bin"
-          cp -R plugin/${PLUGIN}/. "dist/${PLUGIN}/"
-          WIN_EXE=$(find artifacts/windows -name plugin.exe | head -n 1)
-          MAC_BIN=$(find artifacts/macos -path '*/bin/plugin' | head -n 1)
-          cp "$WIN_EXE" "dist/${PLUGIN}/bin/plugin.exe"
-          cp "$MAC_BIN" "dist/${PLUGIN}/bin/plugin"
-          chmod +x "dist/${PLUGIN}/bin/plugin"
-          MANIFEST="dist/${PLUGIN}/manifest.json"
-          jq --arg v "${PLUGIN_VERSION}" '.Version = $v' "${MANIFEST}" > "${MANIFEST}.tmp"
-          mv "${MANIFEST}.tmp" "${MANIFEST}"
-          npm install -g @elgato/cli@1.9.0
-          streamdeck pack "dist/${PLUGIN}" \
-            --output . \
-            --force \
-            --no-update-check
-          test -f com.flowingspdg.roland.v14k.streamDeckPlugin
-
-      - name: Determine release channel
-        id: channel
-        env:
-          TAG: ${{ github.ref_name }}
+          plugin="plugin/${PLUGIN_ID}.sdPlugin"
+          mkdir -p "$plugin/bin" "$plugin/propertyinspector"
+          cp "build/win-x64/plugin.exe" "$plugin/bin/plugin.exe"
+          lipo -create \
+            "build/osx-arm64/plugin" \
+            "build/osx-x64/plugin" \
+            -output "$plugin/bin/plugin"
+          chmod +x "$plugin/bin/plugin"
+          cp -R build/property-inspector/. "$plugin/propertyinspector/"
+      - name: Install Stream Deck CLI
+        run: npm install -g @elgato/cli@1.9.0
+      - name: Resolve version
+        id: meta
         run: |
           set -euo pipefail
-          VERSION="${TAG#v}"
-          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          tag="${GITHUB_REF_NAME}"
+          if [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          elif [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)(\.[0-9]+)?$ ]]; then
+            echo "version=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}.${BASH_REMATCH[4]}" >> "$GITHUB_OUTPUT"
+          elif [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)-(alpha|beta|rc)\.([0-9]+)$ ]]; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "version=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}.${BASH_REMATCH[4]}" >> "$GITHUB_OUTPUT"
           else
-            echo "::error::Unsupported tag '${TAG}'. Use v0.1.0.0 for a Release, or v0.1.0.0-alpha.1 / v0.1.0.0-beta.1 / v0.1.0.0-rc.1 for a Pre-release."
+            echo "Unsupported tag: $tag" >&2
             exit 1
           fi
-
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PRERELEASE: ${{ steps.channel.outputs.prerelease }}
+      - name: Pack official plugin
+        working-directory: streamdeck-roland-v1-4k
         run: |
           set -euo pipefail
-          args=(
-            "${{ github.ref_name }}"
-            "com.flowingspdg.roland.v14k.streamDeckPlugin"
-            --repo "${{ github.repository }}"
-            --title "${{ github.ref_name }}"
-            --generate-notes
-          )
-          if [ "${PRERELEASE}" = "true" ]; then
+          mkdir -p dist
+          streamdeck pack \
+            --no-update-check \
+            --force \
+            --output dist \
+            --version "${{ steps.meta.outputs.version }}" \
+            "plugin/${PLUGIN_ID}.sdPlugin"
+      - name: Publish GitHub Release
+        working-directory: streamdeck-roland-v1-4k
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          file="dist/${PLUGIN_ID}.streamDeckPlugin"
+          args=(release create "$tag" "$file" --title "$tag" --generate-notes)
+          if [[ "$PRERELEASE" == "true" ]]; then
             args+=(--prerelease)
           fi
-          gh release create "${args[@]}"
+          gh "${args[@]}"

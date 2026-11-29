@@ -4,19 +4,19 @@
 //! task logs in, drives the poll plan, executes queued key/dial commands and
 //! republishes status, tally and state changes to the plugin.
 //!
-//! The pool itself is cloneable and uses interior mutability so it can live in
-//! the Stream Deck plugin state shared by every action.
+//! The pool is cloneable and uses interior mutability so it can live in the
+//! Stream Deck plugin state shared by every action.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use roland_rs::devices::v14k::{Event, SessionConfig, V14kState};
+use roland_rs::devices::v14k::{Event, SessionConfig, V14kCommand, V14kState};
 use roland_rs::{AsyncV14kClient, V14kError};
 use tokio::sync::{mpsc, oneshot};
 
-use crate::actions::Job;
-use crate::settings::EndpointKey;
+use crate::config::EndpointKey;
+use crate::status::ConnectionStatus;
 
 const IDLE_LIMIT: Duration = Duration::from_secs(30);
 const MAX_BACKOFF_SECS: u64 = 30;
@@ -26,45 +26,31 @@ const TICK: Duration = Duration::from_millis(50);
 
 /// Work items for an endpoint task.
 pub enum Work {
+    /// Send a sequence of commands and wait for each acknowledgement.
     Exec {
-        job: Job,
+        /// Commands in wire order.
+        commands: Vec<V14kCommand>,
+        /// Delay after the last command, for multi-step operations.
+        settle_ms: u64,
+        /// Result of the whole sequence.
         reply: oneshot::Sender<Result<(), String>>,
     },
+    /// An action now depends on this endpoint.
     Pin,
+    /// An action no longer depends on this endpoint.
     Unpin,
-}
-
-/// Connection state shown in the property inspector.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ConnectionStatus {
-    Connecting,
-    Connected,
-    Retrying { backoff_secs: u64, error: String },
-    AuthFailed(String),
-    Disconnected,
-}
-
-impl ConnectionStatus {
-    pub fn label(&self) -> String {
-        match self {
-            Self::Connecting => "Connecting…".to_string(),
-            Self::Connected => "Connected".to_string(),
-            Self::Retrying {
-                backoff_secs,
-                error,
-            } => format!("Retrying in {backoff_secs}s ({error})"),
-            Self::AuthFailed(reason) => format!("Authentication failed ({reason})"),
-            Self::Disconnected => "Disconnected".to_string(),
-        }
-    }
 }
 
 /// Events published to the plugin.
 #[derive(Debug, Clone)]
 pub enum PoolEvent {
+    /// Connection status changed.
     Status(EndpointKey, ConnectionStatus),
+    /// The cached device state changed.
     State(EndpointKey),
+    /// The tally list changed.
     Tally(EndpointKey),
+    /// A message intended for the plugin log.
     Log(String),
 }
 
@@ -87,6 +73,7 @@ pub struct Pool {
 }
 
 impl Pool {
+    /// Create a pool that publishes events to `events`.
     pub fn new(events: mpsc::UnboundedSender<PoolEvent>) -> Self {
         Self {
             inner: Arc::new(Inner {
@@ -154,16 +141,24 @@ impl Pool {
         }
     }
 
-    /// Queue a job for the endpoint task.
+    /// Queue commands for the endpoint task.
     pub fn exec(
         &self,
         key: &EndpointKey,
-        job: Job,
+        commands: Vec<V14kCommand>,
+        settle_ms: u64,
         reply: oneshot::Sender<Result<(), String>>,
     ) -> bool {
         let slots = self.inner.slots.lock().unwrap();
         match slots.get(key) {
-            Some(slot) => slot.tx.send(Work::Exec { job, reply }).is_ok(),
+            Some(slot) => slot
+                .tx
+                .send(Work::Exec {
+                    commands,
+                    settle_ms,
+                    reply,
+                })
+                .is_ok(),
             None => false,
         }
     }
@@ -277,9 +272,10 @@ async fn run_endpoint(
                                 idle_since = Some(Instant::now());
                             }
                         }
-                        Work::Exec { job, reply } => {
+                        Work::Exec { commands, settle_ms, reply } => {
                             idle_since = None;
-                            let result = execute_job(&mut client, job, &events, &key).await;
+                            let result =
+                                execute_job(&mut client, commands, settle_ms, &events, &key).await;
                             *state.lock().unwrap() = client.state().clone();
                             let _ = events.send(PoolEvent::State(key.clone()));
                             let _ = reply.send(result);
@@ -349,11 +345,12 @@ async fn run_endpoint(
 
 async fn execute_job(
     client: &mut AsyncV14kClient,
-    job: Job,
+    commands: Vec<V14kCommand>,
+    settle_ms: u64,
     events: &mpsc::UnboundedSender<PoolEvent>,
     key: &EndpointKey,
 ) -> Result<(), String> {
-    for command in job.commands {
+    for command in commands {
         let observed = client
             .execute(command, COMMAND_TIMEOUT)
             .await
@@ -362,8 +359,8 @@ async fn execute_job(
             forward_event(event, events, key);
         }
     }
-    if job.settle_ms > 0 {
-        tokio::time::sleep(Duration::from_millis(job.settle_ms)).await;
+    if settle_ms > 0 {
+        tokio::time::sleep(Duration::from_millis(settle_ms)).await;
     }
     Ok(())
 }
@@ -434,25 +431,4 @@ async fn wait_backoff(
     }
     *backoff = (*backoff * 2).min(MAX_BACKOFF_SECS);
     true
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn status_labels() {
-        assert_eq!(ConnectionStatus::Connected.label(), "Connected");
-        assert!(ConnectionStatus::Retrying {
-            backoff_secs: 4,
-            error: "reset".to_string()
-        }
-        .label()
-        .contains("4s"));
-        assert!(
-            ConnectionStatus::AuthFailed("Password rejected".to_string())
-                .label()
-                .contains("Authentication failed")
-        );
-    }
 }

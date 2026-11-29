@@ -1,0 +1,129 @@
+{
+  "Name": "Roland V-1-4K [MikanseiLaboratory]",
+  "Description": "Control the Roland V-1-4K over the LAN.",
+  "Category": "Roland V-1-4K [MikanseiLaboratory]",
+  "dev.mikanseilaboratory.v14k.select-pgm": {
+    "Name": "Select PGM",
+    "Tooltip": "Switch the program source."
+  },
+  "dev.mikanseilaboratory.v14k.select-pst": {
+    "Name": "Select PST",
+    "Tooltip": "Switch the preview source."
+  },
+  "dev.mikanseilaboratory.v14k.cut": {
+    "Name": "CUT",
+    "Tooltip": "Cut transition."
+  },
+  "dev.mikanseilaboratory.v14k.auto": {
+    "Name": "AUTO",
+    "Tooltip": "Auto transition."
+  },
+  "dev.mikanseilaboratory.v14k.ftb": {
+    "Name": "Output Fade",
+    "Tooltip": "Toggle output fade."
+  },
+  "dev.mikanseilaboratory.v14k.transition": {
+    "Name": "Transition",
+    "Tooltip": "Set the transition type or time."
+  },
+  "dev.mikanseilaboratory.v14k.pinp": {
+    "Name": "PinP",
+    "Tooltip": "Toggle or configure PinP."
+  },
+  "dev.mikanseilaboratory.v14k.dsk": {
+    "Name": "DSK",
+    "Tooltip": "Toggle or configure DSK."
+  },
+  "dev.mikanseilaboratory.v14k.split": {
+    "Name": "SPLIT",
+    "Tooltip": "Toggle or set SPLIT."
+  },
+  "dev.mikanseilaboratory.v14k.roi-mode": {
+    "Name": "ROI Mode",
+    "Tooltip": "Enable or disable ROI mode."
+  },
+  "dev.mikanseilaboratory.v14k.input-assign": {
+    "Name": "Input Assign",
+    "Tooltip": "Assign a source to an input channel."
+  },
+  "dev.mikanseilaboratory.v14k.output-assign": {
+    "Name": "Output Assign",
+    "Tooltip": "Assign a bus to HDMI OUT 3 or 4."
+  },
+  "dev.mikanseilaboratory.v14k.audio-input": {
+    "Name": "Audio Input",
+    "Tooltip": "Set input level, mute, solo, HPF, gate or delay."
+  },
+  "dev.mikanseilaboratory.v14k.audio-output": {
+    "Name": "Audio Output",
+    "Tooltip": "Set output level, mute or output assignment."
+  },
+  "dev.mikanseilaboratory.v14k.auto-mixing": {
+    "Name": "Auto Mixing",
+    "Tooltip": "Toggle or set auto mixing."
+  },
+  "dev.mikanseilaboratory.v14k.auto-switching": {
+    "Name": "Auto Switching",
+    "Tooltip": "Toggle or set auto switching."
+  },
+  "dev.mikanseilaboratory.v14k.memory": {
+    "Name": "Memory",
+    "Tooltip": "Recall a scene memory."
+  },
+  "dev.mikanseilaboratory.v14k.still-capture": {
+    "Name": "Capture Still",
+    "Tooltip": "Capture an HDMI input to a still."
+  },
+  "dev.mikanseilaboratory.v14k.still-delete": {
+    "Name": "Delete Still",
+    "Tooltip": "Delete a still image."
+  },
+  "dev.mikanseilaboratory.v14k.camera": {
+    "Name": "Camera",
+    "Tooltip": "Control a PTZ camera."
+  },
+  "dev.mikanseilaboratory.v14k.system": {
+    "Name": "System",
+    "Tooltip": "Test pattern, test tone or HDCP."
+  },
+  "dev.mikanseilaboratory.v14k.custom": {
+    "Name": "Custom Command",
+    "Tooltip": "Send a raw control command."
+  },
+  "dev.mikanseilaboratory.v14k.dial-fader": {
+    "Name": "Video Fader",
+    "Tooltip": "Rotate to fade, press to cut, tap to auto."
+  },
+  "dev.mikanseilaboratory.v14k.dial-transition-time": {
+    "Name": "Transition Time",
+    "Tooltip": "Rotate to adjust, press to auto, tap to change target."
+  },
+  "dev.mikanseilaboratory.v14k.dial-dsk": {
+    "Name": "DSK Level",
+    "Tooltip": "Rotate to adjust, press to toggle DSK, tap for level or gain."
+  },
+  "dev.mikanseilaboratory.v14k.dial-pinp-position": {
+    "Name": "PinP Position",
+    "Tooltip": "Rotate to move, press to toggle PinP, tap for H or V."
+  },
+  "dev.mikanseilaboratory.v14k.dial-split-position": {
+    "Name": "SPLIT Position",
+    "Tooltip": "Rotate to move, press to toggle SPLIT, tap to change the axis."
+  },
+  "dev.mikanseilaboratory.v14k.dial-roi-zoom": {
+    "Name": "ROI Zoom",
+    "Tooltip": "Rotate to zoom, press to toggle ROI mode, tap to change the ROI."
+  },
+  "dev.mikanseilaboratory.v14k.dial-roi-position": {
+    "Name": "ROI Position",
+    "Tooltip": "Rotate to move, press to toggle ROI mode, tap for H or V."
+  },
+  "dev.mikanseilaboratory.v14k.dial-audio-level": {
+    "Name": "Audio Level",
+    "Tooltip": "Rotate for level, press to mute, tap for solo."
+  },
+  "dev.mikanseilaboratory.v14k.dial-camera": {
+    "Name": "Camera Speed",
+    "Tooltip": "Rotate for pan/tilt speed, press for auto focus, tap to reset zoom."
+  }
+}

@@ -16,12 +16,13 @@ use streamdeck_plugin::{
     async_trait, ActionContext, CommandSender, PluginService, Result, Target, TriggerDescription,
 };
 use tokio::sync::{mpsc, oneshot};
+use v14k_pool::{EndpointKey, Pool, PoolEvent};
 
-use crate::actions::{build_job, Gesture, Job, CUSTOM, SELECT_PGM, SELECT_PST};
+use crate::contracts::{ActionSettings, EndpointInfo, PiMessage, PiOut};
 use crate::dial::{self, DialOutcome, DialState};
-use crate::pool::{Pool, PoolEvent};
+use crate::kind::ActionKind;
+use crate::ops::{build_job, Gesture};
 use crate::render::{accent_image, key_accent};
-use crate::settings::{ActionSettings, EndpointInfo, EndpointKey, PiMessage, PiOut};
 
 /// Built-in Stream Deck + layout with a title and a value line.
 pub const DIAL_LAYOUT: &str = "$B1";
@@ -43,7 +44,7 @@ struct Runtime {
 
 #[derive(Clone)]
 struct Watch {
-    action: String,
+    kind: ActionKind,
     endpoint: Option<EndpointKey>,
     settings: ActionSettings,
     encoder: bool,
@@ -102,13 +103,13 @@ impl AppState {
     pub async fn appear(
         &self,
         ctx: &ActionContext<'_, ActionSettings, AppState>,
-        action: &str,
+        kind: ActionKind,
         encoder: bool,
     ) -> Result<()> {
-        self.bind(ctx, action, encoder);
+        self.bind(ctx, kind, encoder);
         if encoder {
             let _ = ctx.set_feedback_layout(DIAL_LAYOUT);
-            let (rotate, push, touch) = trigger_labels(action);
+            let (rotate, push, touch) = trigger_labels(kind);
             let _ = ctx.set_trigger_description(TriggerDescription {
                 rotate: Some(rotate),
                 push: Some(push),
@@ -124,10 +125,10 @@ impl AppState {
     pub async fn settings_changed(
         &self,
         ctx: &ActionContext<'_, ActionSettings, AppState>,
-        action: &str,
+        kind: ActionKind,
         encoder: bool,
     ) -> Result<()> {
-        self.appear(ctx, action, encoder).await
+        self.appear(ctx, kind, encoder).await
     }
 
     /// Forget an instance and release its endpoint reference.
@@ -156,11 +157,11 @@ impl AppState {
     pub async fn key_gesture(
         &self,
         ctx: &ActionContext<'_, ActionSettings, AppState>,
-        action: &str,
+        kind: ActionKind,
         gesture: Gesture,
     ) -> Result<()> {
         let settings = ctx.settings();
-        let job = match build_job(action, &settings, gesture) {
+        let job = match build_job(kind, &settings, gesture) {
             Ok(Some(job)) => job,
             Ok(None) => return Ok(()),
             Err(message) => {
@@ -178,7 +179,11 @@ impl AppState {
             return Ok(());
         };
         let (reply_tx, reply_rx) = oneshot::channel();
-        if !self.runtime.pool.exec(&endpoint, job, reply_tx) {
+        if !self
+            .runtime
+            .pool
+            .exec(&endpoint, job.commands, job.settle_ms, reply_tx)
+        {
             if gesture == Gesture::Down {
                 let _ = ctx.show_alert();
             }
@@ -187,9 +192,9 @@ impl AppState {
         let sender = ctx.sender().clone();
         let context = ctx.identity().context.clone();
         let show_ok = gesture == Gesture::Down
-            && action != SELECT_PGM
-            && action != SELECT_PST
-            && action != CUSTOM;
+            && kind != ActionKind::SelectPgm
+            && kind != ActionKind::SelectPst
+            && kind != ActionKind::Custom;
         tokio::spawn(async move {
             match reply_rx.await {
                 Ok(Ok(())) => {
@@ -213,11 +218,11 @@ impl AppState {
     pub async fn dial_rotate(
         &self,
         ctx: &ActionContext<'_, ActionSettings, AppState>,
-        action: &str,
+        kind: ActionKind,
         ticks: i32,
         pressed: bool,
     ) -> Result<()> {
-        let Some(endpoint) = self.bind(ctx, action, true) else {
+        let Some(endpoint) = self.bind(ctx, kind, true) else {
             return Ok(());
         };
         let context = ctx.identity().context.clone();
@@ -231,7 +236,7 @@ impl AppState {
             .and_then(|dials| dials.get(&context).cloned())
             .unwrap_or_default();
         let outcome = dial::rotate(
-            action,
+            kind,
             &settings,
             &state,
             &mut dial_state,
@@ -250,9 +255,9 @@ impl AppState {
     pub async fn dial_press(
         &self,
         ctx: &ActionContext<'_, ActionSettings, AppState>,
-        action: &str,
+        kind: ActionKind,
     ) -> Result<()> {
-        let Some(endpoint) = self.bind(ctx, action, true) else {
+        let Some(endpoint) = self.bind(ctx, kind, true) else {
             return Ok(());
         };
         let context = ctx.identity().context.clone();
@@ -265,7 +270,7 @@ impl AppState {
             .ok()
             .and_then(|dials| dials.get(&context).cloned())
             .unwrap_or_default();
-        let outcome = dial::press(action, &settings, &state, &mut dial_state);
+        let outcome = dial::press(kind, &settings, &state, &mut dial_state);
         if let Ok(mut dials) = self.runtime.dials.lock() {
             dials.insert(context.clone(), dial_state);
         }
@@ -278,9 +283,9 @@ impl AppState {
     pub async fn dial_touch(
         &self,
         ctx: &ActionContext<'_, ActionSettings, AppState>,
-        action: &str,
+        kind: ActionKind,
     ) -> Result<()> {
-        let Some(endpoint) = self.bind(ctx, action, true) else {
+        let Some(endpoint) = self.bind(ctx, kind, true) else {
             return Ok(());
         };
         let context = ctx.identity().context.clone();
@@ -293,7 +298,7 @@ impl AppState {
             .ok()
             .and_then(|dials| dials.get(&context).cloned())
             .unwrap_or_default();
-        let outcome = dial::touch(action, &settings, &state, &mut dial_state);
+        let outcome = dial::touch(kind, &settings, &state, &mut dial_state);
         if let Ok(mut dials) = self.runtime.dials.lock() {
             dials.insert(context.clone(), dial_state);
         }
@@ -353,7 +358,7 @@ impl AppState {
     fn bind(
         &self,
         ctx: &ActionContext<'_, ActionSettings, AppState>,
-        action: &str,
+        kind: ActionKind,
         encoder: bool,
     ) -> Option<EndpointKey> {
         let context = ctx.identity().context.clone();
@@ -365,7 +370,7 @@ impl AppState {
             watches.insert(
                 context.clone(),
                 Watch {
-                    action: action.to_string(),
+                    kind,
                     endpoint: endpoint.clone(),
                     settings,
                     encoder,
@@ -473,14 +478,13 @@ impl Runtime {
                 .ok()
                 .and_then(|dials| dials.get(context).cloned())
                 .unwrap_or_default();
-            let (title, value) =
-                dial::feedback(&watch.action, &watch.settings, &state, &dial_state);
+            let (title, value) = dial::feedback(watch.kind, &watch.settings, &state, &dial_state);
             let payload = json!({ "title": title, "value": value });
             let _ = sender.set_feedback(context, &payload);
             return;
         }
 
-        let accent = key_accent(&watch.action, &watch.settings, &state);
+        let accent = key_accent(watch.kind, &watch.settings, &state);
         let image = accent.map(accent_image);
         let changed = self
             .last_image
@@ -539,12 +543,8 @@ impl Runtime {
         let DialOutcome::Command(command) = outcome else {
             return;
         };
-        let job = Job {
-            commands: vec![command],
-            settle_ms: 0,
-        };
         let (reply_tx, reply_rx) = oneshot::channel();
-        if !self.pool.exec(endpoint, job, reply_tx) {
+        if !self.pool.exec(endpoint, vec![command], 0, reply_tx) {
             if let Some(sender) = self.sender() {
                 let _ = sender.log_message("not connected");
             }
@@ -561,37 +561,33 @@ impl Runtime {
     }
 }
 
-fn trigger_labels(action: &str) -> (String, String, String) {
-    use crate::actions::{
-        DIAL_AUDIO_LEVEL, DIAL_CAMERA, DIAL_DSK, DIAL_FADER, DIAL_PINP_POSITION, DIAL_ROI_POSITION,
-        DIAL_ROI_ZOOM, DIAL_SPLIT_POSITION, DIAL_TRANSITION_TIME,
-    };
-    match action {
-        DIAL_FADER => ("Fade".to_string(), "CUT".to_string(), "AUTO".to_string()),
-        DIAL_TRANSITION_TIME => (
+fn trigger_labels(kind: ActionKind) -> (String, String, String) {
+    match kind {
+        ActionKind::DialFader => ("Fade".to_string(), "CUT".to_string(), "AUTO".to_string()),
+        ActionKind::DialTransitionTime => (
             "Adjust".to_string(),
             "AUTO".to_string(),
             "Target".to_string(),
         ),
-        DIAL_DSK => (
+        ActionKind::DialDsk => (
             "Level".to_string(),
             "DSK".to_string(),
             "Lvl/Gain".to_string(),
         ),
-        DIAL_PINP_POSITION => ("Move".to_string(), "PinP".to_string(), "H/V".to_string()),
-        DIAL_SPLIT_POSITION => (
+        ActionKind::DialPinpPosition => ("Move".to_string(), "PinP".to_string(), "H/V".to_string()),
+        ActionKind::DialSplitPosition => (
             "Move".to_string(),
             "SPLIT".to_string(),
             "PGM/PST".to_string(),
         ),
-        DIAL_ROI_ZOOM => (
+        ActionKind::DialRoiZoom => (
             "Zoom".to_string(),
             "ROI".to_string(),
             "ROI slot".to_string(),
         ),
-        DIAL_ROI_POSITION => ("Move".to_string(), "ROI".to_string(), "H/V".to_string()),
-        DIAL_AUDIO_LEVEL => ("Level".to_string(), "Mute".to_string(), "Solo".to_string()),
-        DIAL_CAMERA => ("Speed".to_string(), "AF".to_string(), "Reset".to_string()),
+        ActionKind::DialRoiPosition => ("Move".to_string(), "ROI".to_string(), "H/V".to_string()),
+        ActionKind::DialAudioLevel => ("Level".to_string(), "Mute".to_string(), "Solo".to_string()),
+        ActionKind::DialCamera => ("Speed".to_string(), "AF".to_string(), "Reset".to_string()),
         _ => (
             "Adjust".to_string(),
             "Press".to_string(),

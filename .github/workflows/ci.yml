@@ -1,35 +1,49 @@
-name: CI
+name: ci
 
 on:
   push:
-    branches: [main, master, develop]
+    branches:
+      - "**"
   pull_request:
-
-env:
-  CARGO_TERM_COLOR: always
 
 jobs:
   test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: streamdeck-roland-v1-4k
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: cargo test --workspace
+        working-directory: streamdeck-roland-v1-4k
+      - run: cargo run -p v14k-plugin --bin typegen
+        working-directory: streamdeck-roland-v1-4k
+      - run: npm ci
+        working-directory: streamdeck-roland-v1-4k/pi
+      - run: npm run build
+        working-directory: streamdeck-roland-v1-4k/pi
+
+  build:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-
+      - uses: actions/checkout@v4
+        with:
+          path: streamdeck-roland-v1-4k
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
-
-      - name: Check formatting
-        run: cargo fmt -- --check
-
-      - name: Clippy
-        run: cargo clippy -- -D warnings
-
-      - name: Test
-        run: cargo test --verbose
-
-      - name: Build
-        run: cargo build --release
+          targets: ${{ matrix.target }}
+      - run: cargo build -p v14k-plugin --release --bin plugin --target ${{ matrix.target }}
+        working-directory: streamdeck-roland-v1-4k

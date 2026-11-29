@@ -3,12 +3,8 @@
 use roland_rs::devices::v14k::types::{OnOff, OutputAssign, Source, TallyState};
 use roland_rs::devices::v14k::V14kState;
 
-use crate::actions::{
-    AUDIO_INPUT, AUDIO_OUTPUT, AUTO_MIXING, AUTO_SWITCHING, DSK, FTB, INPUT_ASSIGN, MEMORY,
-    OUTPUT_ASSIGN, PINP, ROI_MODE, SELECT_PGM, SELECT_PST, SPLIT, STILL_CAPTURE, STILL_DELETE,
-    TRANSITION,
-};
-use crate::settings::ActionSettings;
+use crate::contracts::ActionSettings;
+use crate::kind::ActionKind;
 
 /// Which tally lamps a source key mirrors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,15 +16,15 @@ pub enum TallyCheck {
 }
 
 impl TallyCheck {
-    pub fn parse(value: &str, action: &str) -> Self {
+    pub fn parse(value: &str, kind: ActionKind) -> Self {
         match value {
             "off" => Self::Off,
             "pgm" => Self::Pgm,
             "pst" => Self::Pst,
             "both" => Self::Both,
             // Default: PGM keys follow PGM, PST keys follow PST.
-            _ if action == SELECT_PGM => Self::Pgm,
-            _ if action == SELECT_PST => Self::Pst,
+            _ if kind == ActionKind::SelectPgm => Self::Pgm,
+            _ if kind == ActionKind::SelectPst => Self::Pst,
             _ => Self::Off,
         }
     }
@@ -54,12 +50,16 @@ pub enum Accent {
 }
 
 /// Accent for a keypad action, or `None` when the key should stay plain.
-pub fn key_accent(action: &str, settings: &ActionSettings, state: &V14kState) -> Option<Accent> {
-    match action {
-        SELECT_PGM | SELECT_PST => {
-            let check = TallyCheck::parse(&settings.tally_check, action);
+pub fn key_accent(
+    kind: ActionKind,
+    settings: &ActionSettings,
+    state: &V14kState,
+) -> Option<Accent> {
+    match kind {
+        ActionKind::SelectPgm | ActionKind::SelectPst => {
+            let check = TallyCheck::parse(&settings.tally_check, kind);
             if check == TallyCheck::Off {
-                return selected_accent(action, settings, state);
+                return selected_accent(kind, settings, state);
             }
             let index = tally_index(&settings.source)?;
             let tally = state.tally.get(usize::from(index)).copied()?;
@@ -72,48 +72,52 @@ pub fn key_accent(action: &str, settings: &ActionSettings, state: &V14kState) ->
                 _ => Accent::Preview,
             })
         }
-        FTB => state
+        ActionKind::Ftb => state
             .output_fade
             .filter(|fade| fade.is_active())
             .map(|_| Accent::Program),
-        DSK => state
+        ActionKind::Dsk => state
             .dsk_pgm
             .filter(|on| *on == OnOff::On)
             .map(|_| Accent::Active),
-        PINP => state
+        ActionKind::Pinp => state
             .pinp_pgm
             .filter(|on| *on == OnOff::On)
             .map(|_| Accent::Active),
-        SPLIT => state
+        ActionKind::Split => state
             .split
             .filter(|on| *on == OnOff::On)
             .map(|_| Accent::Aux),
-        ROI_MODE => state
+        ActionKind::RoiMode => state
             .roi_mode
             .filter(|on| *on == OnOff::On)
             .map(|_| Accent::Active),
-        MEMORY => memory_accent(settings, state),
-        OUTPUT_ASSIGN => output_accent(settings, state),
-        INPUT_ASSIGN => input_accent(settings, state),
-        TRANSITION => transition_accent(settings, state),
-        AUTO_MIXING => state
+        ActionKind::Memory => memory_accent(settings, state),
+        ActionKind::OutputAssign => output_accent(settings, state),
+        ActionKind::InputAssign => input_accent(settings, state),
+        ActionKind::Transition => transition_accent(settings, state),
+        ActionKind::AutoMixing => state
             .auto_mixing
             .filter(|on| *on == OnOff::On)
             .map(|_| Accent::Aux),
-        AUTO_SWITCHING => state
+        ActionKind::AutoSwitching => state
             .auto_switching
             .filter(|on| *on == OnOff::On)
             .map(|_| Accent::Aux),
-        AUDIO_INPUT => audio_input_accent(settings, state),
-        AUDIO_OUTPUT => audio_output_accent(settings, state),
-        STILL_CAPTURE | STILL_DELETE => None,
+        ActionKind::AudioInput => audio_input_accent(settings, state),
+        ActionKind::AudioOutput => audio_output_accent(settings, state),
+        ActionKind::StillCapture | ActionKind::StillDelete => None,
         _ => None,
     }
 }
 
-fn selected_accent(action: &str, settings: &ActionSettings, state: &V14kState) -> Option<Accent> {
+fn selected_accent(
+    kind: ActionKind,
+    settings: &ActionSettings,
+    state: &V14kState,
+) -> Option<Accent> {
     let source = Source::parse(&settings.source).ok()?;
-    let selected = if action == SELECT_PGM {
+    let selected = if kind == ActionKind::SelectPgm {
         state.pgm
     } else {
         state.pst
@@ -121,7 +125,7 @@ fn selected_accent(action: &str, settings: &ActionSettings, state: &V14kState) -
     if selected != Some(source) {
         return None;
     }
-    Some(if action == SELECT_PGM {
+    Some(if kind == ActionKind::SelectPgm {
         Accent::Program
     } else {
         Accent::Preview
@@ -235,11 +239,11 @@ mod tests {
         let mut state = V14kState::default();
         state.tally[0] = TallyState::Program;
         assert_eq!(
-            key_accent(SELECT_PGM, &settings, &state),
+            key_accent(ActionKind::SelectPgm, &settings, &state),
             Some(Accent::Program)
         );
         state.tally[0] = TallyState::Preview;
-        assert_eq!(key_accent(SELECT_PGM, &settings, &state), None);
+        assert_eq!(key_accent(ActionKind::SelectPgm, &settings, &state), None);
     }
 
     #[test]
@@ -251,7 +255,7 @@ mod tests {
         let mut state = V14kState::default();
         state.tally[9] = TallyState::Both;
         assert_eq!(
-            key_accent(SELECT_PST, &settings, &state),
+            key_accent(ActionKind::SelectPst, &settings, &state),
             Some(Accent::Both)
         );
     }
@@ -268,7 +272,7 @@ mod tests {
             ..V14kState::default()
         };
         assert_eq!(
-            key_accent(SELECT_PGM, &settings, &state),
+            key_accent(ActionKind::SelectPgm, &settings, &state),
             Some(Accent::Program)
         );
     }
@@ -290,7 +294,10 @@ mod tests {
             slot: "3".to_string(),
             ..ActionSettings::default()
         };
-        assert_eq!(key_accent(MEMORY, &settings, &state), Some(Accent::Active));
+        assert_eq!(
+            key_accent(ActionKind::Memory, &settings, &state),
+            Some(Accent::Active)
+        );
 
         let settings = ActionSettings {
             output: "HDMI4".to_string(),
@@ -299,7 +306,7 @@ mod tests {
         };
         state.output_assign[1] = Some(OutputAssign::Pvw);
         assert_eq!(
-            key_accent(OUTPUT_ASSIGN, &settings, &state),
+            key_accent(ActionKind::OutputAssign, &settings, &state),
             Some(Accent::Active)
         );
     }

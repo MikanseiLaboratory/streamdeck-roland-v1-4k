@@ -1,47 +1,28 @@
-//! Roland V-1-4K Stream Deck plugin (native, Rust).
-//!
-//! Built on `MikanseiLaboratory/StreamDeckPluginRust` (`streamdeck-plugin`).
-//! Keys mirror the switcher's own cross-point / transition controls; the Stream
-//! Deck + dials edit continuous parameters (fader, transition time, DSK, PinP /
-//! SPLIT / ROI positions, audio levels, camera speed) and the touch strip
-//! changes what the dial edits.
+//! Roland V-1-4K Stream Deck plugin library.
 
-mod action_impls;
-mod actions;
-mod dial;
-mod pool;
-mod render;
-mod runtime;
-mod settings;
+pub mod actions;
+pub mod contracts;
+pub mod dial;
+pub mod kind;
+pub mod ops;
+pub mod render;
+pub mod state;
 
-use streamdeck_plugin::Plugin;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Actions are registered through `inventory`; reference them so the linker
-    // keeps the registrations in a binary build.
-    action_impls::force_link();
-
-    let state = runtime::AppState::new();
-    Plugin::builder(std::env::args().skip(1))
-        .state(state)
-        .add_registered_actions()
-        .run()
-        .await?;
-    Ok(())
+/// Ensure the action registrations are linked into the binary.
+pub fn force_link() {
+    actions::force_link();
 }
 
 #[cfg(test)]
 mod tests {
     /// Every action UUID in the manifest must be registered by
-    /// `#[streamdeck_action]`; a missing registration makes Stream Deck load a
-    /// blank action.
+    /// `#[streamdeck_action]`, with a matching controller kind.
     #[test]
     fn every_manifest_action_is_registered() {
-        crate::action_impls::force_link();
+        crate::force_link();
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/plugin/com.flowingspdg.roland.v14k.sdPlugin/manifest.json"
+            "/../../plugin/dev.mikanseilaboratory.v14k.sdPlugin/manifest.json"
         );
         let text = std::fs::read_to_string(path).expect("manifest.json");
         let manifest: serde_json::Value = serde_json::from_str(&text).expect("manifest json");

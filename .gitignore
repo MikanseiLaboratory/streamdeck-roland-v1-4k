@@ -1,6 +1,7 @@
 /target
-plugin/com.flowingspdg.roland.v14k.sdPlugin/bin/plugin
-plugin/com.flowingspdg.roland.v14k.sdPlugin/bin/plugin.exe
-*.streamDeckPlugin
-/dist
+/pi/node_modules
+/artifacts
 .DS_Store
+**/*.sdPlugin/bin
+**/*.sdPlugin/propertyinspector
+crates/v14k-plugin/bindings

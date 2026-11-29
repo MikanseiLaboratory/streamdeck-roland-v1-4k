@@ -1,26 +1,18 @@
-[package]
-name = "streamdeck-roland-v14k"
+[workspace]
+resolver = "2"
+members = ["crates/v14k-pool", "crates/v14k-plugin"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
-authors = ["Shugo Kawamura"]
-description = "Elgato Stream Deck plugin for Roland V-1-4K"
-publish = false
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
 
-[[bin]]
-name = "plugin"
-path = "src/main.rs"
-
-[dependencies]
+[workspace.dependencies]
 roland-rs = { git = "https://github.com/MikanseiLaboratory/roland-rs", rev = "bd72188", features = ["tokio"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-streamdeck-plugin = { git = "https://github.com/MikanseiLaboratory/StreamDeckPluginRust", rev = "943e9b7", features = ["macros"] }
-tokio = { version = "1", features = [
-    "io-util",
-    "macros",
-    "net",
-    "rt-multi-thread",
-    "sync",
-    "time",
-] }
+streamdeck-plugin = { git = "https://github.com/MikanseiLaboratory/StreamDeckPluginRust", rev = "943e9b7", features = ["macros", "typegen"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tracing = "0.1"
+ts-rs = "10.1"
