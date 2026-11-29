@@ -1,0 +1,310 @@
+{
+  "SDKVersion": 2,
+  "Author": "Shugo Kawamura",
+  "CodePath": "bin/plugin",
+  "CodePathWin": "bin/plugin.exe",
+  "CodePathMac": "bin/plugin",
+  "Description": "Roland V-1-4K LAN control for Stream Deck (keys and Stream Deck + dials).",
+  "Name": "Roland V-1-4K [FlowingSPDG]",
+  "Icon": "images/plugin",
+  "Category": "Roland V-1-4K [FlowingSPDG]",
+  "CategoryIcon": "images/plugin",
+  "UUID": "com.flowingspdg.roland.v14k",
+  "Version": "0.1.0.0",
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" },
+    { "Platform": "mac", "MinimumVersion": "10.15" }
+  ],
+  "Software": { "MinimumVersion": "6.4" },
+  "Actions": [
+    {
+      "Icon": "images/plugin",
+      "Name": "Select PGM",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "V-1-4K の PGM/A ソースを切り替える",
+      "UUID": "com.flowingspdg.roland.v14k.select.pgm",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Select PST",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "V-1-4K の PST/B ソースを切り替える",
+      "UUID": "com.flowingspdg.roland.v14k.select.pst",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "CUT",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "CUT トランジション（任意でソース指定）",
+      "UUID": "com.flowingspdg.roland.v14k.cut",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "AUTO",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "AUTO トランジション（任意でソース・時間指定）",
+      "UUID": "com.flowingspdg.roland.v14k.auto",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Output Fade",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "出力フェード（FTB）",
+      "UUID": "com.flowingspdg.roland.v14k.ftb",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Transition",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "トランジション種別（MIX / WIPE）と時間",
+      "UUID": "com.flowingspdg.roland.v14k.transition",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "PinP",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "PinP の PGM / PVW トグル・設定",
+      "UUID": "com.flowingspdg.roland.v14k.pinp",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "DSK",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "DSK の PGM / PVW、フィルソース、レベル、ゲイン",
+      "UUID": "com.flowingspdg.roland.v14k.dsk",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "SPLIT",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "SPLIT のトグル・設定",
+      "UUID": "com.flowingspdg.roland.v14k.split",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "ROI Mode",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "ROI モードの ON / OFF",
+      "UUID": "com.flowingspdg.roland.v14k.roi.mode",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Input Assign",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "INPUT1–8 のソース割り当て",
+      "UUID": "com.flowingspdg.roland.v14k.input.assign",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Output Assign",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "HDMI OUT 3 / 4 のバス割り当て",
+      "UUID": "com.flowingspdg.roland.v14k.output.assign",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Audio Input",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "入力音声のレベル・ミュート・ソロ・HPF・ゲート・ディレイ",
+      "UUID": "com.flowingspdg.roland.v14k.audio.input",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Audio Output",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "出力音声のレベル・ミュート・出力アサイン",
+      "UUID": "com.flowingspdg.roland.v14k.audio.output",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Auto Mixing",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "オートミキシングのトグル・設定",
+      "UUID": "com.flowingspdg.roland.v14k.auto.mixing",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Auto Switching",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "オートスイッチングのトグル・設定・入力スキャン順",
+      "UUID": "com.flowingspdg.roland.v14k.auto.switching",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Memory",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "シーンメモリ 1–8 の呼び出し",
+      "UUID": "com.flowingspdg.roland.v14k.memory",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Capture Still",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "HDMI 入力から STILL 1/2 へキャプチャー",
+      "UUID": "com.flowingspdg.roland.v14k.still.capture",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Delete Still",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "STILL 1/2 または全静止画を削除",
+      "UUID": "com.flowingspdg.roland.v14k.still.delete",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Camera",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "PTZ カメラ（パン/チルト/ズーム/フォーカス/プリセット）",
+      "UUID": "com.flowingspdg.roland.v14k.camera",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "System",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "テストパターン・テストトーン・HDCP",
+      "UUID": "com.flowingspdg.roland.v14k.system",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Custom Command",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "任意の簡易制御コマンドを送信",
+      "UUID": "com.flowingspdg.roland.v14k.custom",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Keypad"]
+    },
+
+    {
+      "Icon": "images/plugin",
+      "Name": "Video Fader",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "映像フェーダー。回す=フェーダー、押す=CUT、タッチ=AUTO",
+      "UUID": "com.flowingspdg.roland.v14k.dial.fader",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Transition Time",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "トランジション時間。回す=時間、押す=AUTO、タッチ=対象切替",
+      "UUID": "com.flowingspdg.roland.v14k.dial.transition.time",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "DSK Level",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "DSK レベル/ゲイン。回す=値、押す=DSK、タッチ=レベル/ゲイン切替",
+      "UUID": "com.flowingspdg.roland.v14k.dial.dsk",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "PinP Position",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "PinP 位置。回す=移動、押す=PinP、タッチ=H/V 切替",
+      "UUID": "com.flowingspdg.roland.v14k.dial.pinp.position",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "SPLIT Position",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "SPLIT 位置。回す=移動、押す=SPLIT、タッチ=PGM/PST/中央切替",
+      "UUID": "com.flowingspdg.roland.v14k.dial.split.position",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "ROI Zoom",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "ROI ズーム。回す=ズーム、押す=ROI モード、タッチ=ROI 切替",
+      "UUID": "com.flowingspdg.roland.v14k.dial.roi.zoom",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "ROI Position",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "ROI 位置。回す=移動、押す=ROI モード、タッチ=H/V 切替",
+      "UUID": "com.flowingspdg.roland.v14k.dial.roi.position",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Audio Level",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "音声レベル。回す=レベル、押す=ミュート、タッチ=ソロ",
+      "UUID": "com.flowingspdg.roland.v14k.dial.audio.level",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    },
+    {
+      "Icon": "images/plugin",
+      "Name": "Camera Dial",
+      "States": [{ "Image": "images/plugin" }],
+      "Tooltip": "カメラ P/T 速度。回す=速度、押す=AF、タッチ=ズームリセット",
+      "UUID": "com.flowingspdg.roland.v14k.dial.camera",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": ["Encoder"],
+      "Encoder": { "layout": "$B1" }
+    }
+  ]
+}

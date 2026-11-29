@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Roland V-1-4K</title>
+  <link rel="stylesheet" href="sdpi.css">
+</head>
+<body>
+  <div class="sdpi-wrapper">
+    <div class="sdpi-item" data-actions="*">
+      <div class="sdpi-item-label">Status</div>
+      <div class="sdpi-item-value" id="connectionStatus">Not connected</div>
+    </div>
+    <div class="sdpi-item" data-actions="*">
+      <div class="sdpi-item-label">Host</div>
+      <input class="sdpi-item-value sdProperty" id="host" placeholder="192.168.0.10" oninput="setSettings()">
+    </div>
+    <div class="sdpi-item" data-actions="*">
+      <div class="sdpi-item-label">Port</div>
+      <input class="sdpi-item-value sdProperty" id="port" type="number" min="1" max="65535" oninput="setSettings()">
+    </div>
+    <div class="sdpi-item" data-actions="*">
+      <div class="sdpi-item-label">Password</div>
+      <input class="sdpi-item-value sdProperty" id="password" maxlength="8" placeholder="8 characters" oninput="setSettings()">
+    </div>
+    <div class="sdpi-item" data-actions="*">
+      <div class="sdpi-item-label"></div>
+      <button class="sdpi-item-value" onclick="testConnection()">Test connection</button>
+    </div>
+
+    <div class="sdpi-item" data-actions="ftb cut auto transition pinp dsk split roi.mode audio.input audio.output auto.mixing auto.switching camera system">
+      <div class="sdpi-item-label">Operation</div>
+      <select class="sdpi-item-value sdProperty" id="op" oninput="setSettings()"></select>
+    </div>
+
+    <div class="sdpi-item" data-actions="select.pgm select.pst cut auto pinp dsk">
+      <div class="sdpi-item-label">Source</div>
+      <select class="sdpi-item-value sdProperty" id="source" oninput="setSettings()"></select>
+    </div>
+    <div class="sdpi-item" data-actions="select.pgm select.pst">
+      <div class="sdpi-item-label">Tally Check</div>
+      <select class="sdpi-item-value sdProperty" id="tally_check" oninput="setSettings()">
+        <option value="">Auto</option>
+        <option value="off">Off</option>
+        <option value="pgm">PGM</option>
+        <option value="pst">PST</option>
+        <option value="both">PGM+PST</option>
+      </select>
+    </div>
+
+    <div class="sdpi-item" data-actions="transition dial.transition.time">
+      <div class="sdpi-item-label">Target</div>
+      <select class="sdpi-item-value sdProperty" id="target" oninput="setSettings()">
+        <option value="MIX">MIX</option>
+        <option value="WIPE">WIPE</option>
+        <option value="DSK1">DSK</option>
+        <option value="OUTPUTFADE">Output Fade</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="transition auto">
+      <div class="sdpi-item-label">Time (0.1 s)</div>
+      <input class="sdpi-item-value sdProperty" id="time" type="number" min="0" max="40" oninput="setSettings()">
+    </div>
+    <div class="sdpi-item" data-actions="ftb pinp dsk split audio.input audio.output auto.mixing auto.switching camera system">
+      <div class="sdpi-item-label">State</div>
+      <input class="sdpi-item-value sdProperty sdCheckbox" id="state" type="checkbox" oninput="setSettings()">
+    </div>
+
+    <div class="sdpi-item" data-actions="dsk audio.input audio.output">
+      <div class="sdpi-item-label">Level</div>
+      <input class="sdpi-item-value sdProperty" id="level" placeholder="DSK 0-255 / audio -INF..100" oninput="setSettings()">
+    </div>
+    <div class="sdpi-item" data-actions="dsk">
+      <div class="sdpi-item-label">Gain</div>
+      <input class="sdpi-item-value sdProperty" id="gain" type="number" min="0" max="255" oninput="setSettings()">
+    </div>
+
+    <div class="sdpi-item" data-actions="input.assign audio.input">
+      <div class="sdpi-item-label">Input</div>
+      <select class="sdpi-item-value sdProperty" id="input" oninput="setSettings()"></select>
+    </div>
+    <div class="sdpi-item" data-actions="input.assign output.assign audio.output">
+      <div class="sdpi-item-label">Assign</div>
+      <select class="sdpi-item-value sdProperty" id="assign" oninput="setSettings()"></select>
+    </div>
+    <div class="sdpi-item" data-actions="output.assign audio.output">
+      <div class="sdpi-item-label">Connector</div>
+      <select class="sdpi-item-value sdProperty" id="output" oninput="setSettings()"></select>
+    </div>
+    <div class="sdpi-item" data-actions="audio.output">
+      <div class="sdpi-item-label">Bus</div>
+      <select class="sdpi-item-value sdProperty" id="bus" oninput="setSettings()">
+        <option value="MAIN">MAIN</option>
+        <option value="AUX1">AUX 1</option>
+        <option value="AUX2">AUX 2</option>
+        <option value="USB">USB</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="audio.input">
+      <div class="sdpi-item-label">Delay (0.1 ms)</div>
+      <input class="sdpi-item-value sdProperty" id="delay" type="number" min="0" max="5000" oninput="setSettings()">
+    </div>
+
+    <div class="sdpi-item" data-actions="auto.switching">
+      <div class="sdpi-item-label">Scan order</div>
+      <select class="sdpi-item-value sdProperty" id="scan" oninput="setSettings()">
+        <option value="NORMAL">Normal</option>
+        <option value="REVERSE">Reverse</option>
+        <option value="RANDOM">Random</option>
+      </select>
+    </div>
+
+    <div class="sdpi-item" data-actions="memory">
+      <div class="sdpi-item-label">Memory</div>
+      <select class="sdpi-item-value sdProperty" id="slot" oninput="setSettings()"></select>
+    </div>
+
+    <div class="sdpi-item" data-actions="still.capture still.delete">
+      <div class="sdpi-item-label">Source</div>
+      <select class="sdpi-item-value sdProperty" id="still_source" oninput="setSettings()">
+        <option value="HDMI1">HDMI IN 1</option>
+        <option value="HDMI2">HDMI IN 2</option>
+        <option value="HDMI3">HDMI IN 3</option>
+        <option value="HDMI4">HDMI IN 4</option>
+        <option value="HDMI5">HDMI IN 5</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="still.capture still.delete">
+      <div class="sdpi-item-label">Still</div>
+      <select class="sdpi-item-value sdProperty" id="still_target" oninput="setSettings()">
+        <option value="STILL1">STILL 1</option>
+        <option value="STILL2">STILL 2</option>
+        <option value="ALL">All (delete)</option>
+      </select>
+    </div>
+
+    <div class="sdpi-item" data-actions="camera dial.camera">
+      <div class="sdpi-item-label">Camera</div>
+      <select class="sdpi-item-value sdProperty" id="camera" oninput="setSettings()"></select>
+    </div>
+    <div class="sdpi-item" data-actions="camera">
+      <div class="sdpi-item-label">Pan (hold)</div>
+      <select class="sdpi-item-value sdProperty" id="pan" oninput="setSettings()">
+        <option value="STOP">Stop</option>
+        <option value="LEFT">Left</option>
+        <option value="RIGHT">Right</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="camera">
+      <div class="sdpi-item-label">Tilt (hold)</div>
+      <select class="sdpi-item-value sdProperty" id="tilt" oninput="setSettings()">
+        <option value="STOP">Stop</option>
+        <option value="UP">Up</option>
+        <option value="DOWN">Down</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="camera">
+      <div class="sdpi-item-label">Zoom (hold)</div>
+      <select class="sdpi-item-value sdProperty" id="zoom" oninput="setSettings()">
+        <option value="STOP">Stop</option>
+        <option value="WIDE_FAST">Wide fast</option>
+        <option value="WIDE_SLOW">Wide slow</option>
+        <option value="TELE_SLOW">Tele slow</option>
+        <option value="TELE_FAST">Tele fast</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="camera">
+      <div class="sdpi-item-label">Focus (hold)</div>
+      <select class="sdpi-item-value sdProperty" id="focus" oninput="setSettings()">
+        <option value="STOP">Stop</option>
+        <option value="NEAR">Near</option>
+        <option value="FAR">Far</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="camera">
+      <div class="sdpi-item-label">Preset (1-100)</div>
+      <input class="sdpi-item-value sdProperty" id="preset" type="number" min="1" max="100" oninput="setSettings()">
+    </div>
+    <div class="sdpi-item" data-actions="camera">
+      <div class="sdpi-item-label">P/T speed</div>
+      <input class="sdpi-item-value sdProperty" id="speed" type="number" min="1" max="24" oninput="setSettings()">
+    </div>
+
+    <div class="sdpi-item" data-actions="system">
+      <div class="sdpi-item-label">Test pattern</div>
+      <select class="sdpi-item-value sdProperty" id="pattern" oninput="setSettings()">
+        <option value="OFF">Off</option>
+        <option value="COLORBAR">Color bar</option>
+      </select>
+    </div>
+    <div class="sdpi-item" data-actions="system">
+      <div class="sdpi-item-label">Test tone</div>
+      <select class="sdpi-item-value sdProperty" id="tone" oninput="setSettings()">
+        <option value="OFF">Off</option>
+        <option value="-20">-20 dB</option>
+        <option value="-10">-10 dB</option>
+        <option value="0dB">0 dB</option>
+      </select>
+    </div>
+
+    <div class="sdpi-item" data-actions="dial.roi.position">
+      <div class="sdpi-item-label">ROI</div>
+      <select class="sdpi-item-value sdProperty" id="roi" oninput="setSettings()">
+        <option value="ROI1">ROI 1</option>
+        <option value="ROI2">ROI 2</option>
+        <option value="ROI3">ROI 3</option>
+        <option value="ROI4">ROI 4</option>
+      </select>
+    </div>
+
+    <div class="sdpi-item" data-actions="custom">
+      <div class="sdpi-item-label">Command</div>
+      <input class="sdpi-item-value sdProperty" id="custom" placeholder="PGM:HDMI1 (semicolon added)" oninput="setSettings()">
+    </div>
+  </div>
+  <script src="sdtools.common.js"></script>
+  <script src="plugin.js"></script>
+</body>
+</html>
