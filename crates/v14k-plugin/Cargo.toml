@@ -1,0 +1,29 @@
+[package]
+name = "v14k-plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "v14k_plugin"
+path = "src/lib.rs"
+
+[[bin]]
+name = "plugin"
+path = "src/main.rs"
+
+[[bin]]
+name = "typegen"
+path = "src/bin/typegen.rs"
+
+[dependencies]
+roland-rs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+streamdeck-plugin.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+ts-rs.workspace = true
+v14k-pool = { path = "../v14k-pool" }

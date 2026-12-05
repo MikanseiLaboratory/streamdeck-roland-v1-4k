@@ -1,0 +1,521 @@
+{
+  "SDKVersion": 2,
+  "Author": "未完成成果物研究所",
+  "CodePath": "bin/plugin",
+  "CodePathWin": "bin/plugin.exe",
+  "CodePathMac": "bin/plugin",
+  "Description": "Control the Roland V-1-4K video switcher from Stream Deck.",
+  "Name": "Roland V-1-4K [MikanseiLaboratory]",
+  "Icon": "images/icon",
+  "Category": "Roland V-1-4K [MikanseiLaboratory]",
+  "CategoryIcon": "images/icon",
+  "UUID": "dev.mikanseilaboratory.v14k",
+  "Version": "0.1.0.0",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.15"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "Actions": [
+    {
+      "Icon": "images/icon",
+      "Name": "Select PGM",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Switch the program source.",
+      "UUID": "dev.mikanseilaboratory.v14k.select-pgm",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Select PST",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Switch the preview source.",
+      "UUID": "dev.mikanseilaboratory.v14k.select-pst",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "CUT",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Cut transition.",
+      "UUID": "dev.mikanseilaboratory.v14k.cut",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "AUTO",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Auto transition.",
+      "UUID": "dev.mikanseilaboratory.v14k.auto",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Output Fade",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Toggle output fade.",
+      "UUID": "dev.mikanseilaboratory.v14k.ftb",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Transition",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Set the transition type or time.",
+      "UUID": "dev.mikanseilaboratory.v14k.transition",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "PinP",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Toggle or configure PinP.",
+      "UUID": "dev.mikanseilaboratory.v14k.pinp",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "DSK",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Toggle or configure DSK.",
+      "UUID": "dev.mikanseilaboratory.v14k.dsk",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "SPLIT",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Toggle or set SPLIT.",
+      "UUID": "dev.mikanseilaboratory.v14k.split",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "ROI Mode",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Enable or disable ROI mode.",
+      "UUID": "dev.mikanseilaboratory.v14k.roi-mode",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Input Assign",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Assign a source to an input channel.",
+      "UUID": "dev.mikanseilaboratory.v14k.input-assign",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Output Assign",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Assign a bus to HDMI OUT 3 or 4.",
+      "UUID": "dev.mikanseilaboratory.v14k.output-assign",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Audio Input",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Set input level, mute, solo, HPF, gate or delay.",
+      "UUID": "dev.mikanseilaboratory.v14k.audio-input",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Audio Output",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Set output level, mute or output assignment.",
+      "UUID": "dev.mikanseilaboratory.v14k.audio-output",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Auto Mixing",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Toggle or set auto mixing.",
+      "UUID": "dev.mikanseilaboratory.v14k.auto-mixing",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Auto Switching",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Toggle or set auto switching.",
+      "UUID": "dev.mikanseilaboratory.v14k.auto-switching",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Memory",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Recall a scene memory.",
+      "UUID": "dev.mikanseilaboratory.v14k.memory",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Capture Still",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Capture an HDMI input to a still.",
+      "UUID": "dev.mikanseilaboratory.v14k.still-capture",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Delete Still",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Delete a still image.",
+      "UUID": "dev.mikanseilaboratory.v14k.still-delete",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Camera",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Control a PTZ camera.",
+      "UUID": "dev.mikanseilaboratory.v14k.camera",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "System",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Test pattern, test tone or HDCP.",
+      "UUID": "dev.mikanseilaboratory.v14k.system",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Custom Command",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Send a raw control command.",
+      "UUID": "dev.mikanseilaboratory.v14k.custom",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Video Fader",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate to fade, press to cut, tap to auto.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-fader",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Transition Time",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate to adjust, press to auto, tap to change target.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-transition-time",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "DSK Level",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate to adjust, press to toggle DSK, tap for level or gain.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-dsk",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "PinP Position",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate to move, press to toggle PinP, tap for H or V.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-pinp-position",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "SPLIT Position",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate to move, press to toggle SPLIT, tap to change the axis.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-split-position",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "ROI Zoom",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate to zoom, press to toggle ROI mode, tap to change the ROI.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-roi-zoom",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "ROI Position",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate to move, press to toggle ROI mode, tap for H or V.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-roi-position",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Audio Level",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate for level, press to mute, tap for solo.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-audio-level",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    },
+    {
+      "Icon": "images/icon",
+      "Name": "Camera Speed",
+      "States": [
+        {
+          "Image": "images/icon"
+        }
+      ],
+      "Tooltip": "Rotate for pan/tilt speed, press for auto focus, tap to reset zoom.",
+      "UUID": "dev.mikanseilaboratory.v14k.dial-camera",
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1"
+      }
+    }
+  ]
+}
