@@ -376,12 +376,12 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 [[package]]
 name = "roland-core"
 version = "0.2.0"
-source = "git+https://github.com/MikanseiLaboratory/roland-rs?rev=bd72188#bd72188545572f30d1cc59c60054fb3acf413c2e"
+source = "git+https://github.com/MikanseiLaboratory/roland-rs?rev=df986e26064c2afcd7a0b3c95c33e4809de7544e#df986e26064c2afcd7a0b3c95c33e4809de7544e"
 
 [[package]]
 name = "roland-rs"
 version = "0.2.0"
-source = "git+https://github.com/MikanseiLaboratory/roland-rs?rev=bd72188#bd72188545572f30d1cc59c60054fb3acf413c2e"
+source = "git+https://github.com/MikanseiLaboratory/roland-rs?rev=df986e26064c2afcd7a0b3c95c33e4809de7544e#df986e26064c2afcd7a0b3c95c33e4809de7544e"
 dependencies = [
  "roland-core",
  "tokio",
