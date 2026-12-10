@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.3.0.0
+
+- Fix: the manifest lost `PropertyInspectorPath` when the Marketplace metadata was rewritten, so the property inspector never opened. Restored on the plugin and on all 31 actions.
+
 ## 0.2.0.0
 
 - First Marketplace release: named **V-1-4K Remote**, DRM protection enabled (`SDKVersion: 3`),
