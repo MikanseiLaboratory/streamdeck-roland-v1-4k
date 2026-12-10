@@ -2,6 +2,7 @@
 
 ## 0.3.0.0
 
+- Action list: the inspector exposes 30 actions, the guideline's ceiling. The remaining actions stay registered, keep their UUIDs and keep working in existing profiles; they are hidden from the list because a general action covers them.
 - Fix: the manifest lost `PropertyInspectorPath` when the Marketplace metadata was rewritten, so the property inspector never opened. Restored on the plugin and on all 31 actions.
 
 ## 0.2.0.0

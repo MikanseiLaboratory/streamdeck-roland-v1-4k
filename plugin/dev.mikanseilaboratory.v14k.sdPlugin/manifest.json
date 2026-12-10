@@ -518,7 +518,8 @@
           "Image": "images/keys/dial-camera"
         }
       ],
-      "PropertyInspectorPath": "propertyinspector/index.html"
+      "PropertyInspectorPath": "propertyinspector/index.html",
+      "VisibleInActionsList": false
     }
   ],
   "PropertyInspectorPath": "propertyinspector/index.html"
