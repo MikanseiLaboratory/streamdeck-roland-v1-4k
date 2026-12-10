@@ -5,3 +5,6 @@
 **/*.sdPlugin/bin
 **/*.sdPlugin/propertyinspector
 crates/v14k-plugin/bindings
+
+tools/marketplace/node_modules
+/marketplace/build

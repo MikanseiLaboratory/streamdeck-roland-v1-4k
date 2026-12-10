@@ -42,3 +42,18 @@ cd pi && npm install && npm run build
 ## License
 
 [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
+
+## Requirements
+
+- Stream Deck 7.1 or later
+- Windows 10 or 11 (64-bit), macOS 13 Ventura or later
+- Roland V-1-4K reachable over the network
+
+## Icons and Marketplace assets
+
+```sh
+cd tools/marketplace && npm install
+npm run icons     # plugin, category and per-action icons, key faces
+npm run listing   # marketplace/ app icon, thumbnail and gallery
+npm run check     # manifest and asset rules
+```
