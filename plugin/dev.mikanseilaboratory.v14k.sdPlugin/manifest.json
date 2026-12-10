@@ -40,7 +40,8 @@
         {
           "Image": "images/keys/select-pgm"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.select-pst",
@@ -54,7 +55,8 @@
         {
           "Image": "images/keys/select-pst"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.cut",
@@ -68,7 +70,8 @@
         {
           "Image": "images/keys/cut"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.auto",
@@ -82,7 +85,8 @@
         {
           "Image": "images/keys/auto"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.ftb",
@@ -96,7 +100,8 @@
         {
           "Image": "images/keys/ftb"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.transition",
@@ -110,7 +115,8 @@
         {
           "Image": "images/keys/transition"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.pinp",
@@ -124,7 +130,8 @@
         {
           "Image": "images/keys/pinp"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dsk",
@@ -138,7 +145,8 @@
         {
           "Image": "images/keys/dsk"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.split",
@@ -152,7 +160,8 @@
         {
           "Image": "images/keys/split"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.roi-mode",
@@ -166,7 +175,8 @@
         {
           "Image": "images/keys/roi-mode"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.input-assign",
@@ -180,7 +190,8 @@
         {
           "Image": "images/keys/input-assign"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.output-assign",
@@ -194,7 +205,8 @@
         {
           "Image": "images/keys/output-assign"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.audio-input",
@@ -208,7 +220,8 @@
         {
           "Image": "images/keys/audio-input"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.audio-output",
@@ -222,7 +235,8 @@
         {
           "Image": "images/keys/audio-output"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.auto-mixing",
@@ -236,7 +250,8 @@
         {
           "Image": "images/keys/auto-mixing"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.auto-switching",
@@ -250,7 +265,8 @@
         {
           "Image": "images/keys/auto-switching"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.memory",
@@ -264,7 +280,8 @@
         {
           "Image": "images/keys/memory"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.still-capture",
@@ -278,7 +295,8 @@
         {
           "Image": "images/keys/still-capture"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.still-delete",
@@ -292,7 +310,8 @@
         {
           "Image": "images/keys/still-delete"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.camera",
@@ -306,7 +325,8 @@
         {
           "Image": "images/keys/camera"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.system",
@@ -320,7 +340,8 @@
         {
           "Image": "images/keys/system"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.custom",
@@ -334,7 +355,8 @@
         {
           "Image": "images/keys/custom"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-fader",
@@ -351,7 +373,8 @@
         {
           "Image": "images/keys/dial-fader"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-transition-time",
@@ -368,7 +391,8 @@
         {
           "Image": "images/keys/dial-transition-time"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-dsk",
@@ -385,7 +409,8 @@
         {
           "Image": "images/keys/dial-dsk"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-pinp-position",
@@ -402,7 +427,8 @@
         {
           "Image": "images/keys/dial-pinp-position"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-split-position",
@@ -419,7 +445,8 @@
         {
           "Image": "images/keys/dial-split-position"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-roi-zoom",
@@ -436,7 +463,8 @@
         {
           "Image": "images/keys/dial-roi-zoom"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-roi-position",
@@ -453,7 +481,8 @@
         {
           "Image": "images/keys/dial-roi-position"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-audio-level",
@@ -470,7 +499,8 @@
         {
           "Image": "images/keys/dial-audio-level"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     },
     {
       "UUID": "dev.mikanseilaboratory.v14k.dial-camera",
@@ -487,7 +517,9 @@
         {
           "Image": "images/keys/dial-camera"
         }
-      ]
+      ],
+      "PropertyInspectorPath": "propertyinspector/index.html"
     }
-  ]
+  ],
+  "PropertyInspectorPath": "propertyinspector/index.html"
 }
