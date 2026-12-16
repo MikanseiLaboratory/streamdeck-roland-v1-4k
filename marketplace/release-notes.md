@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.4.2.0
+
+- The listing media is drawn by the repository's own build script: the background is an SVG gradient and every deck, key and label comes from the plugin's rendering code.
+- The description in the manifest no longer carries the artwork note and now matches the Marketplace listing text.
+
 ## 0.4.1.0
 
 - Every action is listed again. The 2-30 action range is a Recommendation in the plugin guidelines' Grouping section, and hiding actions to reach it removed distinct functionality, so the previous release's hiding is reverted. UUIDs never changed.
